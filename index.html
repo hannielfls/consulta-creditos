@@ -6,16 +6,20 @@
 
   COMO ATUALIZAR OS DADOS (quando chegarem novos meses ou mudar alguém de situação)
   1. Todos os dados estão na constante D, no início do script (procure por "const D=").
-  2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...]]
-     - status: 0 = ativo em 2026 | 1 = no grupo, sem bolão em 2026 | 2 = fora do grupo
-     - mês: posição na lista MS (0 Maio, 1 Junho, 2 Agosto, 3 Setembro). Para um mês novo,
-       acrescente o nome em MS e use a nova posição; tudo o mais se ajusta sozinho.
-     - créditos anteriores: rótulo livre (ex.: "Dez/25") e valor em centavos.
+  2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...], cotasNovembro]
+       (o 5º item só existe para quem está no bolão de novembro, que está em apuração)
+       - status: 0 = ativo em 2026 | 1 = no grupo, sem bolão em 2026 | 2 = fora do grupo
+       - mês: posição na lista MS (0 Maio, 1 Junho, 2 Agosto, 3 Setembro, 4 Outubro). Para um mês novo,
+         acrescente o nome em MS e use a nova posição; tudo o mais se ajusta sozinho.
+       - créditos anteriores: rótulo livre (ex.: "Dez/25") e valor em centavos.
   3. Valores sempre em CENTAVOS inteiros (R$ 4,73 = 473) para evitar erro de arredondamento.
   4. Não existe campo "total": o script soma créditos de 2026 + anteriores.
   5. A coluna Julho da planilha geral foi ignorada de propósito (não conta no saldo).
-  6. Conferência: com os dados atuais são 84 pessoas e o total geral é R$ 706,79.
+  6. Conferência: com os dados atuais são 85 pessoas e o total geral é R$ 736,43.
   7. Manter a lista em ordem alfabética.
+  8. NOVEMBRO EM APURAÇÃO: o 5º item da pessoa (nº de cotas) mostra "Processando créditos" e não entra no total.
+       Quando o bolão encerrar: apague o 5º item, acrescente [5, cotas, centavos] à lista de meses da pessoa e o
+       site passa a somar. Para um mês seguinte, inclua o nome em MS e uma cor em MC.
 -->
 <html lang="pt-BR">
 <head>
@@ -49,7 +53,7 @@
 
     /* TEMA ESCURO automático (segue o aparelho). Mantenha estes valores iguais aos do bloco
        :root[data-theme="dark"] logo abaixo (usado pelo botão de alternar tema). */
-    @media(prefers-color-scheme: dark) {
+    @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg: #0b1020;
         --card: #151b2e;
@@ -93,9 +97,11 @@
       scroll-padding-top: env(safe-area-inset-top, 0px);
       background: var(--bg);
     }
+
     *, *::before, *::after {
       box-sizing: inherit;
     }
+
     body {
       margin: 0;
       background: var(--bg);
@@ -110,15 +116,17 @@
       padding: 14px 20px 76px;
       text-align: center;
     }
+
     .hero h1 {
       margin: 4px 0;
       font-size: 1.65rem;
-      letter-spacing: -.02em;
+      letter-spacing: -0.02em;
     }
+
     .hero p {
       margin: 0;
-      opacity: .88;
-      font-size: .93rem;
+      opacity: 0.88;
+      font-size: 0.93rem;
     }
 
     /* COLUNA CENTRAL: largura máxima de 640px; sobe sobre o topo para o efeito de sobreposição */
@@ -134,12 +142,16 @@
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
       margin-bottom: 14px;
-      animation: up .35s ease;
+      animation: up 0.35s ease;
     }
+
     @keyframes up {
-      from { opacity: 0; transform: translateY(8px); }
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
     }
 
     /* CAMPOS DE TEXTO (busca e simulador) */
@@ -153,6 +165,7 @@
       padding: 14px 16px;
       outline: none;
     }
+
     input:focus {
       border-color: var(--pri);
     }
@@ -171,9 +184,11 @@
     .sb {
       position: relative;
     }
+
     #q {
       padding-right: 56px;
     }
+
     .x {
       position: absolute;
       top: 9px;
@@ -187,14 +202,17 @@
       font: inherit;
       cursor: pointer;
     }
+
     .x:hover {
       color: var(--tx);
     }
+
     .all {
       max-height: 320px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
+
     .sug li {
       padding: 12px 14px;
       cursor: pointer;
@@ -204,9 +222,11 @@
       align-items: center;
       border-top: 1px solid var(--line);
     }
+
     .sug li:first-child {
       border-top: 0;
     }
+
     .sug li:hover {
       background: var(--soft);
     }
@@ -214,20 +234,23 @@
     /* SELOS de status (cores definidas por .ok, .wn e .of) */
     .badge {
       display: inline-block;
-      font-size: .76rem;
+      font-size: 0.76rem;
       font-weight: 600;
       padding: 3px 10px;
       border-radius: 99px;
       white-space: nowrap;
     }
+
     .ok {
       color: var(--ok);
       background: var(--okb);
     }
+
     .wn {
       color: var(--wn);
       background: var(--wnb);
     }
+
     .of {
       color: var(--of);
       background: var(--ofb);
@@ -237,15 +260,16 @@
     .total {
       font-size: 2.5rem;
       font-weight: 800;
-      letter-spacing: -.03em;
+      letter-spacing: -0.03em;
       line-height: 1.1;
       margin: 2px 0 12px;
     }
+
     .lbl {
-      font-size: .76rem;
+      font-size: 0.76rem;
       color: var(--mut);
       text-transform: uppercase;
-      letter-spacing: .07em;
+      letter-spacing: 0.07em;
       font-weight: 600;
       margin: 18px 0 8px;
     }
@@ -256,14 +280,38 @@
       grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
       gap: 8px;
     }
+
+    /* Cada mês tem a sua cor (--c, vinda de MC no script): borda lateral + bolinha.
+       .pend = mês em apuração (borda tracejada) */
     .chip {
       background: var(--soft);
       border-radius: 12px;
       padding: 10px 12px;
+      border-left: 4px solid var(--c, var(--line));
     }
+
+    .dt {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      margin-right: 6px;
+    }
+
+    .pend {
+      border: 1px dashed var(--c);
+      border-left: 4px solid var(--c);
+    }
+
+    .pend b {
+      font-size: 0.9rem;
+    }
+
     .chip b {
       display: block;
     }
+
     .chip small {
       color: var(--mut);
     }
@@ -276,10 +324,11 @@
       overflow: hidden;
       display: flex;
     }
+
     .bar i {
       display: block;
       height: 100%;
-      transition: width .4s;
+      transition: width 0.4s;
     }
 
     /* TRÊS CAIXAS do simulador (usado, restante, a pagar); em telas estreitas ficam empilhadas */
@@ -289,19 +338,22 @@
       gap: 8px;
       margin-top: 12px;
     }
+
     .tile {
       background: var(--soft);
       border-radius: 12px;
       padding: 10px 6px;
       text-align: center;
     }
+
     .tile b {
       display: block;
       font-size: 1.05rem;
     }
+
     .tile small {
       color: var(--mut);
-      font-size: .74rem;
+      font-size: 0.74rem;
     }
 
     /* BOTÕES: atalhos de valor (R$ 10, 20...), alternar tema e sugestão "Você quis dizer" */
@@ -311,6 +363,7 @@
       flex-wrap: wrap;
       margin-top: 10px;
     }
+
     .q button, .ic, .lk {
       font: inherit;
       cursor: pointer;
@@ -320,46 +373,62 @@
       border-radius: 99px;
       padding: 7px 14px;
     }
+
     .q button:hover, .lk:hover {
       border-color: var(--pri);
     }
+
     .ic {
-      background: rgba(255, 255, 255, .2);
+      background: rgba(255, 255, 255, 0.2);
       border-color: transparent;
       color: #fff;
       padding: 6px 11px;
     }
+
     .msg {
       color: var(--mut);
       text-align: center;
       padding: 22px 12px;
     }
+
     .note {
-      font-size: .85rem;
+      font-size: 0.85rem;
       color: var(--mut);
     }
+
     h2, h3 {
       margin: 8px 0 0;
     }
 
     /* AJUSTES PARA CELULAR PEQUENO e para quem prefere menos animação */
-    @media(max-width: 420px) {
-      .total { font-size: 2.1rem; }
-      .tiles { grid-template-columns: 1fr; }
+    @media (max-width: 420px) {
+      .total {
+        font-size: 2.1rem;
+      }
+
+      .tiles {
+        grid-template-columns: 1fr;
+      }
     }
-    @media(prefers-reduced-motion: reduce) {
-      .bar i { transition: none; }
-      .card { animation: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar i {
+        transition: none;
+      }
+
+      .card {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
   <!-- TOPO: título e botão de alternar tema claro/escuro -->
   <header class="hero">
-    <div style="text-align:right">
+    <div style="text-align: right">
       <button class="ic" id="th" aria-label="Alternar tema claro e escuro">🌓</button>
     </div>
-    <div style="font-size:2rem">🎟️</div>
+    <div style="font-size: 2rem">🎟️</div>
     <h1>Créditos do Bolão</h1>
     <p>Digite seu nome, veja seus créditos e simule o abatimento.</p>
   </header>
@@ -367,7 +436,7 @@
   <!-- BUSCA: campo de nome + lista de sugestões (preenchida pelo JavaScript) -->
   <main class="wrap">
     <section class="card">
-      <label for="q" class="lbl" style="margin-top:0">Quem é você?</label>
+      <label for="q" class="lbl" style="margin-top: 0">Quem é você?</label>
       <div class="sb">
         <input id="q" type="text" placeholder="Digite seu nome…" autocomplete="off" autocapitalize="words" enterkeyhint="search">
         <!-- Botão ✕: limpa o campo (só aparece quando há texto) -->
@@ -388,101 +457,106 @@
         <small>Não precisa de acento nem do nome completo.</small>
       </div>
     </div>
-    <p class="note" style="text-align:center">Dados da planilha geral e dos bolões de maio, junho, agosto e setembro/2026. Viu algo errado? Fale com o organizador.</p>
+
+    <p class="note" style="text-align: center">
+      Dados da planilha geral e dos bolões de maio a outubro/2026 (novembro em apuração). Viu algo errado? Fale com o organizador.
+    </p>
   </main>
 
   <script>
     /* ====== DADOS ======
-       Veja o guia no topo do arquivo. MS = nomes dos meses de 2026 (posição = índice usado nos dados).
+       Veja o guia no topo do arquivo. MS = nomes dos meses de 2026 (posição = índice usado nos dados); MC = cor de cada mês.
        ST = texto de cada status; SC = classe de cor de cada status (ok / wn / of). */
     const D = [
-      ["Abilino Leniel de Jesus", 0, [[0,2,244],[1,2,175],[2,2,153],[3,2,946]], [["Dez/25",160]]],
-      ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)",44],["Abril/25",150]]],
-      ["Alessandro Moreira Garcia", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Alex de Souza Silva", 1, [], [["Abril/25",75]]],
-      ["Alexandre Fukuda", 0, [[0,1,122],[1,1,88],[2,2,153],[3,1,473]], [["Outubro (ant.)",44],["Abril/25",75],["Set/25",906],["Dez/25",160]]],
-      ["Aliane Veloso Mendes Etho", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Allan Borges Pontes", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Alvaro Nogueira Lara", 1, [], [["Abril/25",75]]],
-      ["Andre Luiz Gouveia", 1, [], [["Abril/25",75]]],
-      ["Andre Luiz da Silva Campos", 2, [], [["Dez/25",160]]],
-      ["Bruno Gasparoni Labre de Lemos", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Cesar Adriano N Freitas", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Clenio Weuter e Silva", 2, [], [["Abril/25",75]]],
-      ["Cleyton Coradi de Freitas", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Danilo Esser Souza Silva", 2, [], [["Setembro (ant.)",203],["Abril/25",75]]],
-      ["Davi Moreira de Freitas", 0, [[2,2,153]], [["Set/25",906],["Dez/25",160]]],
-      ["Debora Martins Medeiros", 1, [], [["Abril/25",75]]],
-      ["Dimas de Almeida Souza", 2, [], [["Dez/25",160]]],
-      ["Eduardo Massaki Etho", 0, [[0,1,122],[1,1,88],[2,1,76]], []],
-      ["Eduardo Xavier Albertoni", 2, [], [["Dez/25",160]]],
-      ["Euclides S Pereira Jr.", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Agosto (ant.)",239],["Dez/25",160]]],
-      ["Euridice Aparecida de Oliveira Silva", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Abril/25",75],["Set/25",906]]],
-      ["Fabia Brito Quaglia", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Fabiano de Almeida", 0, [[0,1,122],[1,1,88],[3,1,473]], [["Dez/25",160]]],
-      ["Flavio Antonio Moreira da Cruz", 0, [[0,1,122],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Flavio CostaCurta Junior", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Flavio Ferreira Almeida", 2, [], [["Dez/25",160]]],
-      ["Francisco Santana Neto", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Franpauli Basileu Bandeira", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Abril/25",75],["Set/25",906],["Dez/25",160]]],
+      ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
+      ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
+      ["Alessandro Moreira Garcia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Alex de Souza Silva", 1, [], [["Abril/25", 75]]],
+      ["Alexandre Fukuda", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Aliane Veloso Mendes Etho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1],
+      ["Allan Borges Pontes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]]],
+      ["Alvaro Nogueira Lara", 1, [], [["Abril/25", 75]]],
+      ["Andre Luiz Gouveia", 1, [], [["Abril/25", 75]]],
+      ["Andre Luiz da Silva Campos", 2, [], [["Dez/25", 160]]],
+      ["Bruno Gasparoni Labre de Lemos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Clenio Weuter e Silva", 2, [], [["Abril/25", 75]]],
+      ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Danilo Esser Souza Silva", 2, [], [["Setembro (ant.)", 203], ["Abril/25", 75]]],
+      ["Davi Moreira de Freitas", 0, [[2, 2, 153]], [["Set/25", 906], ["Dez/25", 160]]],
+      ["Debora Martins Medeiros", 1, [], [["Abril/25", 75]]],
+      ["Dimas de Almeida Souza", 2, [], [["Dez/25", 160]]],
+      ["Eduardo Massaki Etho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [4, 1, 52]], [], 1],
+      ["Eduardo Xavier Albertoni", 2, [], [["Dez/25", 160]]],
+      ["Elisnaldo Santiago Prazer", 0, [], [], 1],
+      ["Euclides S Pereira Jr.", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Agosto (ant.)", 239], ["Dez/25", 160]], 1],
+      ["Euridice Aparecida de Oliveira Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Abril/25", 75], ["Set/25", 906]], 1],
+      ["Fabia Brito Quaglia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Fabiano de Almeida", 0, [[0, 1, 122], [1, 1, 88], [3, 1, 473]], [["Dez/25", 160]], 2],
+      ["Flavio Antonio Moreira da Cruz", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1],
+      ["Flavio CostaCurta Junior", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Flavio Ferreira Almeida", 2, [], [["Dez/25", 160]]],
+      ["Francisco Santana Neto", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Franpauli Basileu Bandeira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
       ["Giann Frabizzio Sell Rossi", 2, [], []],
-      ["Graziela Gomes Pereira", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Guilherme de Alencar", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Gustavo Pagliari Flores", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Hanniel Fernando", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Jefferson Raimundo dos Santos", 1, [], [["Dez/25",160]]],
-      ["Jonathan Queiroz Marfil", 0, [[0,1,122],[1,1,88],[2,2,153],[3,1,473]], [["Dez/25",160]]],
-      ["Jorge Washiya", 0, [[0,1,122],[1,1,88],[2,2,153],[3,1,473]], [["Set/25",906],["Dez/25",160]]],
-      ["João Adolfo Silva Machado", 0, [[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["João Luiz da Silva Cruz", 0, [[0,1,122],[1,1,88],[2,2,153],[3,1,473]], [["Dez/25",160]]],
-      ["Julio Cesar Alves Esquerdo", 0, [[0,1,122],[1,1,88],[2,2,153],[3,1,473]], [["Dez/25",160]]],
-      ["Juvanio R da Silva", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Leandro Diullas Sperandio", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Leandro Nery Nacimento", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Leonardo Eldi Akaji", 0, [[0,1,122],[3,1,473]], [["Dez/25",160]]],
-      ["Leonardo Mayer Delfiaco", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Leonildo R Sousa", 0, [[0,2,244],[1,1,88],[2,2,153],[3,1,473]], [["Dez/25",160]]],
-      ["Lucas Cusinato Santos", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Luis Carlos Colicchio Raymundo", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Luiz Clovis de Carvalho", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Setembro (ant.)",203],["Outubro (ant.)",44],["Abril/25",75],["Set/25",906],["Dez/25",160]]],
-      ["Manoel Souza Lisboa", 1, [], [["Setembro (ant.)",203],["Outubro (ant.)",44]]],
-      ["Marcel Henrique Trabuco", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Marcelo Bispo da Silva", 0, [[0,2,244],[1,1,88],[2,1,76],[3,1,473]], []],
-      ["Marcio Manoel Oliveira Santos", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Marcus Vinicius Ribeiro Jacobina", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Maria Alves de Lima Torres", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Mario Alburqueq ue Junior", 1, [], [["Abril/25",75]]],
-      ["Michel Anderson Friedrich Passos", 2, [], [["Setembro (ant.)",203]]],
-      ["Natassja Voronkoff", 0, [[0,2,244],[1,1,88],[2,2,153],[3,2,946]], [["Setembro (ant.)",203],["Abril/25",75],["Dez/25",160]]],
-      ["Nilson Aparecido Borges", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Agosto (ant.)",239],["Setembro (ant.)",203],["Outubro (ant.)",44],["Abril/25",75],["Set/25",906],["Dez/25",160]]],
-      ["Nilton da Silva Mesquita", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Pablo Cruz da Silva", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Pedro Araujo Chaves Junior", 2, [], [["Setembro (ant.)",203],["Outubro (ant.)",44]]],
-      ["Pedro Augusto da Camara de Oliveira", 2, [], [["Outubro (ant.)",44]]],
-      ["Priscila Castro de Oliveira Gomes", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Rafael Andrade Belloti", 0, [[0,1,122]], [["Dez/25",160]]],
-      ["Rafael Campos Carneiro Ururahy", 0, [[0,1,122],[3,1,473]], [["Dez/25",160]]],
-      ["Raphel Embelicieri Junior", 0, [[0,2,244],[1,2,175],[2,2,153],[3,2,946]], [["Dez/25",160]]],
-      ["Reginaldo do Santos Borges", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Reinaldo Narumi Shinmachi", 0, [[0,2,244],[1,2,175],[2,2,153],[3,2,946]], [["Set/25",906],["Dez/25",160]]],
-      ["Ricardo Macedo Vargas Goncalves", 0, [[0,1,122],[2,1,76],[3,1,473]], [["Setembro (ant.)",203],["Dez/25",160]]],
-      ["Riuji M Auzani Queiroz", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Rodrigo Bernadino de Almeida", 0, [[0,1,122],[2,1,76],[3,1,473]], [["Abril/25",75]]],
-      ["Rosemery Apolinario de Alencar", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Rosimeire Hirako", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Sergio Borges Marques", 1, [], [["Set/25",906]]],
-      ["Sormane Silva", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Tania Almeida da Costa", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Tassio Carvalho Soares de Souza", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Thiago Mendes", 2, [], [["Agosto (ant.)",239],["Setembro (ant.)",203]]],
+      ["Graziela Gomes Pereira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Guilherme de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Gustavo Pagliari Flores", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Hanniel Fernando", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Jefferson Raimundo dos Santos", 1, [], [["Dez/25", 160]]],
+      ["Jonathan Queiroz Marfil", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 2],
+      ["Jorge Washiya", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Set/25", 906], ["Dez/25", 160]], 1],
+      ["João Adolfo Silva Machado", 0, [[2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]]],
+      ["João Luiz da Silva Cruz", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Julio Cesar Alves Esquerdo", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Juvanio R da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Leandro Diullas Sperandio", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Leandro Nery Nacimento", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Leonardo Eldi Akaji", 0, [[0, 1, 122], [3, 1, 473]], [["Dez/25", 160]]],
+      ["Leonardo Mayer Delfiaco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Leonildo R Sousa", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Lucas Cusinato Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Luis Carlos Colicchio Raymundo", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Luiz Clovis de Carvalho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Manoel Souza Lisboa", 1, [], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44]]],
+      ["Marcel Henrique Trabuco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Marcelo Bispo da Silva", 0, [[0, 2, 244], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 2, 104]], [], 1],
+      ["Marcio Manoel Oliveira Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 2],
+      ["Marcus Vinicius Ribeiro Jacobina", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Maria Alves de Lima Torres", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Mario Alburqueq ue Junior", 1, [], [["Abril/25", 75]]],
+      ["Michel Anderson Friedrich Passos", 2, [], [["Setembro (ant.)", 203]]],
+      ["Natassja Voronkoff", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 2, 946]], [["Setembro (ant.)", 203], ["Abril/25", 75], ["Dez/25", 160]], 1],
+      ["Nilson Aparecido Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Nilton da Silva Mesquita", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Pablo Cruz da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Pedro Araujo Chaves Junior", 2, [], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44]]],
+      ["Pedro Augusto da Camara de Oliveira", 2, [], [["Outubro (ant.)", 44]]],
+      ["Priscila Castro de Oliveira Gomes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Rafael Andrade Belloti", 0, [[0, 1, 122]], [["Dez/25", 160]]],
+      ["Rafael Campos Carneiro Ururahy", 0, [[0, 1, 122], [3, 1, 473]], [["Dez/25", 160]], 1],
+      ["Raphel Embelicieri Junior", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
+      ["Reginaldo do Santos Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Reinaldo Narumi Shinmachi", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Set/25", 906], ["Dez/25", 160]], 2],
+      ["Ricardo Macedo Vargas Goncalves", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Dez/25", 160]], 1],
+      ["Riuji M Auzani Queiroz", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Rodrigo Bernadino de Almeida", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473]], [["Abril/25", 75]], 2],
+      ["Rosemery Apolinario de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Rosimeire Hirako", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Sergio Borges Marques", 1, [], [["Set/25", 906]]],
+      ["Sormane Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Tania Almeida da Costa", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Tassio Carvalho Soares de Souza", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Thiago Mendes", 2, [], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203]]],
       ["Tiago Augusto da Silva", 1, [], []],
-      ["Tiago Silveira D Orta", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Valter Ferreira Fantoni", 1, [], [["Abril/25",75]]],
-      ["Victor Aguiar B. Santos", 0, [[0,1,122],[1,1,88],[2,1,76],[3,1,473]], [["Dez/25",160]]],
-      ["Vilmar Guimaraes", 0, [[0,2,244],[1,1,88],[2,2,153],[3,1,473]], [["Dez/25",160]]]
+      ["Tiago Silveira D Orta", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Valter Ferreira Fantoni", 1, [], [["Abril/25", 75]]],
+      ["Victor Aguiar B. Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Vilmar Guimaraes", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 2, 104]], [["Dez/25", 160]], 2]
     ];
-    
-    const MS = ["Maio", "Junho", "Agosto", "Setembro"];
+
+    const MS = ["Maio", "Junho", "Agosto", "Setembro", "Outubro", "Novembro"];
+    const MC = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4"];
     const ST = ["Ativo em 2026", "No grupo · sem bolão em 2026", "Fora do grupo"];
     const SC = ["ok", "wn", "of"];
 
@@ -495,7 +569,7 @@
        sum = soma o último item de cada linha (os centavos) */
     const $ = id => document.getElementById(id);
     const nm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+    const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const brl = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const sum = a => a.reduce((t, x) => t + x[x.length - 1], 0);
 
@@ -507,6 +581,7 @@
       p.s = p[1];
       p.a = p[2];
       p.b = p[3];
+      p.nv = p[4];
       p.t26 = sum(p.a);
       p.t25 = sum(p.b);
       p.t = p.t26 + p.t25;
@@ -540,21 +615,26 @@
        (tolera 1 erro em palavras curtas e 2 nas longas) e devolve até 3. */
     function near(q) {
       const t = toks(q);
-      return D.map(p => {
-        const w = p.k.split(" ");
-        let s = 0;
-        for (const x of t) {
-          const m = Math.min(...w.map(y => lev(x, y.slice(0, x.length))));
-          if (m > (x.length > 5 ? 2 : 1)) return null;
-          s += m;
-        }
-        return [s, p];
-      }).filter(Boolean).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
+      return D
+        .map(p => {
+          const w = p.k.split(" ");
+          let s = 0;
+          for (const x of t) {
+            const m = Math.min(...w.map(y => lev(x, y.slice(0, x.length))));
+            if (m > (x.length > 5 ? 2 : 1)) return null;
+            s += m;
+          }
+          return [s, p];
+        })
+        .filter(Boolean)
+        .sort((a, b) => a[0] - b[0])
+        .slice(0, 3)
+        .map(x => x[1]);
     }
 
     /* Animação do total (número subindo). Sem animação se o aparelho pedir menos movimento. */
     function count(el, to) {
-      if (!to || matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      if (!to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         el.textContent = brl(to);
         return;
       }
@@ -574,10 +654,21 @@
       $("q").value = p.n;
       $("sg").hidden = true;
       $("cl").hidden = false;
-      const n26 = p.a.map(([m, c, v]) => `<div class="chip"><b>${brl(v)}</b><small>${MS[m]} · ${c} cota${c > 1 ? "s" : ""}</small></div>`).join("");
-      const n25 = p.b.map(([l, v]) => `<div class="chip"><b>${brl(v)}</b><small>${l}</small></div>`).join("");
-      const nt = ["", "<p class=\"note\">Está no grupo, mas não participou dos bolões de 2026 listados.</p>", "<p class=\"note\">Consta como fora do grupo. Os créditos seguem registrados para conferência.</p>"][p.s];
-      
+
+      const n26 = p.a
+        .map(([m, c, v]) => `<div class="chip" style="--c:${MC[m]}"><b>${brl(v)}</b><small><i class="dt"></i>${MS[m]} · ${c} cota${c > 1 ? "s" : ""}</small></div>`)
+        .join("") + (p.nv ? `<div class="chip pend" style="--c:${MC[5]}"><b>⏳ Processando créditos</b><small><i class="dt"></i>Novembro · ${p.nv} cota${p.nv > 1 ? "s" : ""}</small></div>` : "");
+
+      const n25 = p.b
+        .map(([l, v]) => `<div class="chip"><b>${brl(v)}</b><small>${l}</small></div>`)
+        .join("");
+
+      const nt = [
+        "",
+        '<p class="note">Está no grupo, mas não participou dos bolões de 2026 listados.</p>',
+        '<p class="note">Consta como fora do grupo. Os créditos seguem registrados para conferência.</p>'
+      ][p.s];
+
       $("res").innerHTML = `
         <section class="card">
           <span class="badge ${SC[p.s]}">${ST[p.s]}</span>
@@ -585,11 +676,14 @@
           ${nt}
           <div class="lbl" style="margin-top:14px">Total disponível</div>
           <div class="total" id="tt"></div>
-          ${p.t ? `<div class="bar"><i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i><i style="width:${p.t25 / p.t * 100}%;background:var(--pri2)"></i></div><div class="note" style="margin-top:6px"><span style="color:var(--pri)">●</span> 2026: ${brl(p.t26)} &nbsp; <span style="color:var(--pri2)">●</span> Anteriores: ${brl(p.t25)}</div>` : `<p class="note">Sem créditos disponíveis no momento.</p>`}
+          ${p.nv ? '<p class="note" style="margin:-6px 0 10px">Novembro em apuração: ainda não entra no total.</p>' : ""}
+          ${p.t
+            ? `<div class="bar"><i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i><i style="width:${p.t25 / p.t * 100}%;background:var(--pri2)"></i></div><div class="note" style="margin-top:6px"><span style="color:var(--pri)">●</span> 2026: ${brl(p.t26)} &nbsp; <span style="color:var(--pri2)">●</span> Anteriores: ${brl(p.t25)}</div>`
+            : '<p class="note">Sem créditos disponíveis no momento.</p>'}
           <div class="lbl">Créditos novos (2026)</div>
-          ${n26 ? `<div class="chips">${n26}</div>` : `<p class="note">Nenhum crédito em 2026 nos bolões listados.</p>`}
+          ${n26 ? `<div class="chips">${n26}</div>` : '<p class="note">Nenhum crédito em 2026 nos bolões listados.</p>'}
           <div class="lbl">Créditos anteriores</div>
-          ${n25 ? `<div class="chips">${n25}</div>` : `<p class="note">Nenhum crédito anterior.</p>`}
+          ${n25 ? `<div class="chips">${n25}</div>` : '<p class="note">Nenhum crédito anterior.</p>'}
         </section>
         <section class="card">
           <h3>Simulador de abatimento</h3>
@@ -597,8 +691,9 @@
           <input id="v" inputmode="decimal" autocomplete="off" placeholder="Ex.: 50,00" aria-label="Valor em reais">
           <div class="q">${[10, 20, 50, 100].map(x => `<button data-v="${x}">R$ ${x}</button>`).join("")}</div>
           <div id="sim" style="margin-top:14px"></div>
-        </section>`;
-      
+        </section>
+      `;
+
       count($("tt"), p.t);
       $("v").oninput = () => sim(p);
       sim(p);
@@ -607,19 +702,26 @@
     /* SIMULADOR DE ABATIMENTO: lê o valor digitado (aceita vírgula e "R$"), converte para centavos e calcula:
        usado = menor entre valor e crédito | restante = crédito - usado | a pagar = quanto passar do crédito. */
     function sim(p) {
-      const el = $("sim"),
-            s = $("v").value.trim().replace(/\s/g, "").replace(/^R\$/i, "").replace(",", "."),
-            v = Number(s);
-      
-      if (!s) { el.innerHTML = ""; return; }
-      if (!isFinite(v) || v < 0) { el.innerHTML = "<p class=\"note\">Informe um valor positivo, por exemplo 50,00.</p>"; return; }
-      
-      const c = Math.round(v * 100),
-            u = Math.min(c, p.t),
-            r = p.t - u,
-            pg = Math.max(c - p.t, 0),
-            pc = c ? Math.round(u / c * 100) : 0;
-            
+      const el = $("sim");
+      const s = $("v").value.trim().replace(/\s/g, "").replace(/^R\$/i, "").replace(",", ".");
+      const v = Number(s);
+
+      if (!s) {
+        el.innerHTML = "";
+        return;
+      }
+
+      if (!isFinite(v) || v < 0) {
+        el.innerHTML = '<p class="note">Informe um valor positivo, por exemplo 50,00.</p>';
+        return;
+      }
+
+      const c = Math.round(v * 100);
+      const u = Math.min(c, p.t);
+      const r = p.t - u;
+      const pg = Math.max(c - p.t, 0);
+      const pc = c ? Math.round(u / c * 100) : 0;
+
       el.innerHTML = `
         <div class="bar"><i style="width:${pc}%;background:var(--ok)"></i></div>
         <p class="note" style="margin:6px 0 0">${!c ? "" : pg ? `O crédito cobre ${pc}% do valor. Você paga a diferença.` : "✅ Seu crédito cobre 100% do valor."}</p>
@@ -627,32 +729,37 @@
           <div class="tile"><b>${brl(u)}</b><small>Crédito usado</small></div>
           <div class="tile"><b>${brl(r)}</b><small>Crédito restante</small></div>
           <div class="tile"><b style="color:${pg ? "var(--bad)" : "var(--ok)"}">${brl(pg)}</b><small>A pagar</small></div>
-        </div>`;
+        </div>
+      `;
     }
 
     /* A CADA LETRA DIGITADA: 1 resultado = abre direto; vários = lista para escolher;
        nenhum = tenta sugerir nomes parecidos; campo vazio = volta à mensagem inicial. */
     function onq() {
-      const q = $("q").value,
-            m = find(q),
-            sg = $("sg"),
-            res = $("res");
-      
+      const q = $("q").value;
+      const m = find(q);
+      const sg = $("sg");
+      const res = $("res");
       $("cl").hidden = !q;
-      
+
       if (!q.trim()) {
         sg.hidden = true;
-        res.innerHTML = `<div class="card msg">Comece digitando seu nome acima.<br><small>Não precisa de acento nem do nome completo.</small></div>`;
+        res.innerHTML = '<div class="card msg">Comece digitando seu nome acima.<br><small>Não precisa de acento nem do nome completo.</small></div>';
         return;
       }
-      if (m.length === 1) { show(m[0]); return; }
+
+      if (m.length === 1) {
+        show(m[0]);
+        return;
+      }
+
       if (m.length) {
         sg.innerHTML = m.slice(0, 6).map(p => `<li data-i="${p.i}"><span>${esc(p.n)}</span><span class="badge ${SC[p.s]}">${ST[p.s]}</span></li>`).join("");
         sg.hidden = false;
         res.innerHTML = `<div class="card msg">${m.length} pessoas encontradas. Escolha seu nome na lista${m.length > 6 ? " ou digite mais letras" : ""}.</div>`;
         return;
       }
-      
+
       sg.hidden = true;
       const n = near(q);
       res.innerHTML = `<div class="card msg">Nenhum nome encontrado para “${esc(q.trim())}”.${n.length ? `<div class="q" style="justify-content:center"><span class="note" style="width:100%">Você quis dizer:</span>${n.map(p => `<button class="lk" data-i="${p.i}">${esc(p.n)}</button>`).join("")}</div>` : "<br><small>Confira a digitação.</small>"}</div>`;
@@ -675,7 +782,7 @@
         show(D[+t.dataset.i]);
         if (t.closest("#all")) {
           setAll(false);
-          $("res").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+          $("res").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
         }
         return;
       }
@@ -696,6 +803,7 @@
       $("sa").textContent = o ? "🔼 Ocultar lista de nomes" : "📋 Mostrar todos os nomes";
       $("sa").setAttribute("aria-expanded", o);
     }
+
     $("sa").onclick = () => setAll($("all").hidden);
 
     /* BOTÃO ✕ LIMPAR: apaga o campo, volta à mensagem inicial e devolve o foco ao campo de busca. */
@@ -707,8 +815,8 @@
 
     /* BOTÃO DE TEMA: alterna entre claro e escuro (a escolha vale só enquanto a página está aberta). */
     $("th").onclick = () => {
-      const r = document.documentElement,
-            d = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+      const r = document.documentElement;
+      const d = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
       r.dataset.theme = d ? "light" : "dark";
     };
   </script>
