@@ -5,7 +5,7 @@
   Funciona no GitHub Pages: basta substituir este index.html e fazer o commit.
 
   COMO ATUALIZAR OS DADOS (quando chegarem novos meses ou mudar alguém de situação)
-  1. Todos os dados estão na constante D, no início do script (procure por "const D=").
+  1. Todos os dados estão na constante D, no início do script (procure por "const D = [").
   2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...], cotasNovembro]
        (o 5º item só existe para quem está no bolão de novembro, que está em apuração)
        - status: 0 = ativo em 2026 | 1 = no grupo, sem bolão em 2026 | 2 = fora do grupo
@@ -27,72 +27,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Créditos do Bolão</title>
   <style>
-    /* CORES (tema claro). Para mudar a identidade visual, altere estas variáveis.
-       --pri/--pri2 = cores de destaque; --ok/--wn/--of = status ativo/sem bolão/fora do grupo;
-       --bad = valor a pagar. Os padding-top/bottom abaixo respeitam a área segura de celulares com notch. */
     :root {
-      --bg: #f3f5fb;
-      --card: #fff;
+      --bg: #f1f5f9;
+      --bg-accent: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 45%),
+                   radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.12), transparent 40%);
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
       --tx: #0f172a;
       --mut: #64748b;
-      --line: #e2e8f0;
+      --line: rgba(148, 163, 184, 0.28);
       --pri: #4f46e5;
+      --pri-glow: rgba(79, 70, 229, 0.25);
       --pri2: #9333ea;
-      --soft: #eef2ff;
-      --ok: #047857;
-      --okb: #d1fae5;
-      --wn: #b45309;
-      --wnb: #fef3c7;
+      --soft: #f8fafc;
+      --soft-hover: #eef2ff;
+      --ok: #059669;
+      --okb: rgba(16, 185, 129, 0.14);
+      --wn: #d97706;
+      --wnb: rgba(245, 158, 11, 0.15);
       --of: #475569;
-      --ofb: #e2e8f0;
-      --bad: #b91c1c;
+      --ofb: rgba(100, 116, 139, 0.14);
+      --bad: #dc2626;
+      --shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      --radius: 22px;
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* TEMA ESCURO automático (segue o aparelho). Mantenha estes valores iguais aos do bloco
-       :root[data-theme="dark"] logo abaixo (usado pelo botão de alternar tema). */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0b1020;
-        --card: #151b2e;
-        --tx: #e8ecf8;
-        --mut: #93a0bd;
-        --line: #26304a;
+        --bg: #070b14;
+        --bg-accent: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.18), transparent 45%),
+                     radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.14), transparent 40%);
+        --card: rgba(17, 24, 39, 0.85);
+        --card-solid: #111827;
+        --tx: #f1f5f9;
+        --mut: #94a3b8;
+        --line: rgba(148, 163, 184, 0.16);
         --pri: #818cf8;
+        --pri-glow: rgba(129, 140, 248, 0.25);
         --pri2: #c084fc;
-        --soft: #1e2545;
-        --ok: #6ee7b7;
-        --okb: #0f3a2e;
-        --wn: #fcd34d;
-        --wnb: #40300c;
+        --soft: rgba(30, 41, 59, 0.65);
+        --soft-hover: rgba(49, 46, 129, 0.45);
+        --ok: #34d399;
+        --okb: rgba(16, 185, 129, 0.16);
+        --wn: #fbbf24;
+        --wnb: rgba(245, 158, 11, 0.16);
         --of: #cbd5e1;
-        --ofb: #2a344d;
-        --bad: #fca5a5;
+        --ofb: rgba(148, 163, 184, 0.16);
+        --bad: #f87171;
+        --shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.5);
       }
     }
 
-    /* TEMA ESCURO forçado pelo botão 🌓 (mesmos valores do bloco acima) */
     :root[data-theme="dark"] {
-      --bg: #0b1020;
-      --card: #151b2e;
-      --tx: #e8ecf8;
-      --mut: #93a0bd;
-      --line: #26304a;
+      --bg: #070b14;
+      --bg-accent: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.18), transparent 45%),
+                   radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.14), transparent 40%);
+      --card: rgba(17, 24, 39, 0.85);
+      --card-solid: #111827;
+      --tx: #f1f5f9;
+      --mut: #94a3b8;
+      --line: rgba(148, 163, 184, 0.16);
       --pri: #818cf8;
+      --pri-glow: rgba(129, 140, 248, 0.25);
       --pri2: #c084fc;
-      --soft: #1e2545;
-      --ok: #6ee7b7;
-      --okb: #0f3a2e;
-      --wn: #fcd34d;
-      --wnb: #40300c;
+      --soft: rgba(30, 41, 59, 0.65);
+      --soft-hover: rgba(49, 46, 129, 0.45);
+      --ok: #34d399;
+      --okb: rgba(16, 185, 129, 0.16);
+      --wn: #fbbf24;
+      --wnb: rgba(245, 158, 11, 0.16);
       --of: #cbd5e1;
-      --ofb: #2a344d;
-      --bad: #fca5a5;
+      --ofb: rgba(148, 163, 184, 0.16);
+      --bad: #f87171;
+      --shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.5);
     }
 
-    /* BASE: fundo, fonte do sistema (sem download) e espaçamento */
     html {
       scroll-padding-top: env(safe-area-inset-top, 0px);
       background: var(--bg);
@@ -104,219 +116,411 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
       color: var(--tx);
-      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font: 15.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* TOPO com degradê (cabeçalho) */
+    /* TOPO */
     .hero {
-      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      position: relative;
+      background: linear-gradient(135deg, #3730a3 0%, #5b21b6 50%, #7e22ce 100%);
       color: #fff;
-      padding: 14px 20px 76px;
+      padding: 18px 20px 84px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .pill-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title {
       text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
     }
 
     .hero h1 {
-      margin: 4px 0;
-      font-size: 1.65rem;
-      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
 
     .hero p {
       margin: 0;
-      opacity: 0.88;
-      font-size: 0.93rem;
+      opacity: 0.9;
+      font-size: 0.96rem;
     }
 
-    /* COLUNA CENTRAL: largura máxima de 640px; sobe sobre o topo para o efeito de sobreposição */
-    .wrap {
-      max-width: 640px;
-      margin: -50px auto 0;
-      padding: 0 14px 40px;
+    /* LAYOUT PRINCIPAL (Desktop: 2 colunas | Mobile: 1 coluna) */
+    .layout {
+      max-width: 1120px;
+      margin: -52px auto 0;
+      padding: 0 16px 48px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
     }
 
-    /* CARTÃO branco padrão (busca, resultado e simulador) com animação de entrada */
+    .sidebar {
+      position: sticky;
+      top: 18px;
+    }
+
+    /* CARTÕES */
     .card {
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-      margin-bottom: 14px;
-      animation: up 0.35s ease;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    @keyframes up {
+    @keyframes slideUp {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(10px);
       }
     }
 
-    /* CAMPOS DE TEXTO (busca e simulador) */
-    input {
-      width: 100%;
-      font: inherit;
-      color: var(--tx);
-      background: var(--bg);
-      border: 2px solid var(--line);
-      border-radius: 14px;
-      padding: 14px 16px;
-      outline: none;
+    .lbl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--mut);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin: 18px 0 10px;
     }
 
-    input:focus {
-      border-color: var(--pri);
+    .lbl:first-child {
+      margin-top: 0;
     }
 
-    /* LISTA DE SUGESTÕES de nomes (aparece quando há mais de um resultado) */
-    .sug {
-      list-style: none;
-      margin: 8px 0 0;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    /* BOTÃO ✕ de limpar (dentro do campo de busca) e LISTA COMPLETA de nomes (com rolagem) */
+    /* BUSCA */
     .sb {
       position: relative;
     }
 
-    #q {
-      padding-right: 56px;
+    .sb-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--mut);
+      pointer-events: none;
+      font-size: 1.05rem;
+    }
+
+    input {
+      width: 100%;
+      font: inherit;
+      font-weight: 500;
+      color: var(--tx);
+      background: var(--card-solid);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 44px 13px 42px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input#v {
+      padding-left: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    input:focus {
+      border-color: var(--pri);
+      box-shadow: 0 0 0 4px var(--pri-glow);
     }
 
     .x {
       position: absolute;
-      top: 9px;
-      right: 9px;
-      width: 38px;
-      height: 38px;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 8px;
+      width: 32px;
+      height: 32px;
       border: 0;
       border-radius: 50%;
       background: var(--soft);
       color: var(--mut);
       font: inherit;
+      font-size: 0.85rem;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .x[hidden] {
+      display: none;
     }
 
     .x:hover {
+      background: var(--soft-hover);
       color: var(--tx);
     }
 
+    /* FILTROS RÁPIDOS DE STATUS */
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .f-btn {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--mut);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .f-btn:hover {
+      color: var(--tx);
+      border-color: var(--pri);
+    }
+
+    .f-btn.active {
+      background: var(--pri);
+      color: #fff;
+      border-color: var(--pri);
+    }
+
+    /* LISTA DE NOMES */
+    .sug {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--card-solid);
+    }
+
     .all {
-      max-height: 320px;
+      max-height: 410px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
     .sug li {
-      padding: 12px 14px;
+      padding: 11px 14px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
       border-top: 1px solid var(--line);
+      transition: background 0.15s;
     }
 
     .sug li:first-child {
       border-top: 0;
     }
 
-    .sug li:hover {
-      background: var(--soft);
+    .sug li:hover, .sug li.selected {
+      background: var(--soft-hover);
     }
 
-    /* SELOS de status (cores definidas por .ok, .wn e .of) */
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
+    .sug li.selected {
+      box-shadow: inset 3px 0 0 var(--pri);
+    }
+
+    .person-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pri), var(--pri2));
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .person-name {
       font-weight: 600;
-      padding: 3px 10px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SELOS */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 99px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .ok {
-      color: var(--ok);
+    .ok { color: var(--ok); background: var(--okb); }
+    .wn { color: var(--wn); background: var(--wnb); }
+    .of { color: var(--of); background: var(--ofb); }
+
+    /* CABEÇALHO DO PARTICIPANTE */
+    .profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .profile-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .avatar-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--pri), var(--pri2));
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px var(--pri-glow);
+    }
+
+    .profile-head h2 {
+      margin: 4px 0 0;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .wpp-btn {
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(5, 150, 105, 0.35);
       background: var(--okb);
+      color: var(--ok);
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
     }
 
-    .wn {
-      color: var(--wn);
-      background: var(--wnb);
+    .wpp-btn:hover {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+      transform: translateY(-1px);
     }
 
-    .of {
-      color: var(--of);
-      background: var(--ofb);
+    .wpp-btn.copied {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
     }
 
-    /* TOTAL DISPONÍVEL (número grande) e rótulos pequenos de seção */
+    /* DESTAQUE DE SALDO */
+    .balance-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
     .total {
-      font-size: 2.5rem;
+      font-size: clamp(2.1rem, 4vw, 2.75rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.1;
-      margin: 2px 0 12px;
+      margin: 4px 0 12px;
+      background: linear-gradient(135deg, var(--tx) 30%, var(--pri));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .lbl {
-      font-size: 0.76rem;
-      color: var(--mut);
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      font-weight: 600;
-      margin: 18px 0 8px;
-    }
-
-    /* QUADRINHOS de crédito por mês: grade que se ajusta à largura da tela */
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 8px;
-    }
-
-    /* Cada mês tem a sua cor (--c, vinda de MC no script): borda lateral + bolinha.
-       .pend = mês em apuração (borda tracejada) */
-    .chip {
-      background: var(--soft);
-      border-radius: 12px;
-      padding: 10px 12px;
-      border-left: 4px solid var(--c, var(--line));
-    }
-
-    .dt {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--c);
-      margin-right: 6px;
-    }
-
-    .pend {
-      border: 1px dashed var(--c);
-      border-left: 4px solid var(--c);
-    }
-
-    .pend b {
-      font-size: 0.9rem;
-    }
-
-    .chip b {
-      display: block;
-    }
-
-    .chip small {
-      color: var(--mut);
-    }
-
-    /* BARRAS de progresso (2026 x anteriores e crédito usado no simulador) */
+    /* BARRAS */
     .bar {
       height: 10px;
       border-radius: 99px;
@@ -328,67 +532,201 @@
     .bar i {
       display: block;
       height: 100%;
-      transition: width 0.4s;
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* TRÊS CAIXAS do simulador (usado, restante, a pagar); em telas estreitas ficam empilhadas */
-    .tiles {
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--mut);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    /* CHIPS DE CRÉDITOS */
+    .chips {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
     }
 
-    .tile {
+    .chip {
       background: var(--soft);
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--c, var(--pri));
+      border-radius: 14px;
+      padding: 11px 13px;
+      transition: transform 0.15s ease;
     }
 
-    .tile b {
+    .chip:hover {
+      transform: translateY(-2px);
+    }
+
+    .chip b {
       display: block;
       font-size: 1.05rem;
+      margin-bottom: 2px;
     }
 
-    .tile small {
+    .chip small {
       color: var(--mut);
-      font-size: 0.74rem;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
     }
 
-    /* BOTÕES: atalhos de valor (R$ 10, 20...), alternar tema e sugestão "Você quis dizer" */
+    .dt {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c);
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .pend {
+      border: 1px dashed var(--c);
+      border-left: 4px solid var(--c);
+      background: rgba(6, 182, 212, 0.06);
+    }
+
+    .pend b {
+      font-size: 0.88rem;
+      color: var(--tx);
+    }
+
+    /* SIMULADOR */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
     .q {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       margin-top: 10px;
     }
 
     .q button, .ic, .lk {
       font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
       border: 1px solid var(--line);
-      background: var(--card);
+      background: var(--card-solid);
       color: var(--tx);
       border-radius: 99px;
       padding: 7px 14px;
+      transition: all 0.15s;
     }
 
     .q button:hover, .lk:hover {
       border-color: var(--pri);
+      background: var(--soft-hover);
+      color: var(--pri);
     }
 
     .ic {
-      background: rgba(255, 255, 255, 0.2);
-      border-color: transparent;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border-color: rgba(255, 255, 255, 0.25);
       color: #fff;
-      padding: 6px 11px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .ic:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .tile {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .tile b {
+      display: block;
+      font-size: 1.12rem;
+      margin-bottom: 2px;
+    }
+
+    .tile small {
+      color: var(--mut);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    /* ESTADO INICIAL / RESUMO GERAL */
+    .empty-hero {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      margin: 0 auto 14px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+
+    .stat-box b {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--pri);
+    }
+
+    .stat-box small {
+      color: var(--mut);
+      font-size: 0.75rem;
     }
 
     .msg {
       color: var(--mut);
       text-align: center;
-      padding: 22px 12px;
+      padding: 24px 14px;
     }
 
     .note {
@@ -396,26 +734,63 @@
       color: var(--mut);
     }
 
-    h2, h3 {
-      margin: 8px 0 0;
+    h3 {
+      margin: 0;
+      font-size: 1.12rem;
     }
 
-    /* AJUSTES PARA CELULAR PEQUENO e para quem prefere menos animação */
-    @media (max-width: 420px) {
-      .total {
-        font-size: 2.1rem;
+    /* BOTÃO MOBILE PARA EXPANDIR LISTA */
+    .mobile-toggle {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    /* RESPONSIVIDADE TABLET / MOBILE */
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        max-width: 640px;
+        gap: 14px;
       }
 
-      .tiles {
+      .sidebar {
+        position: static;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .all.collapsed-mobile {
+        display: none;
+      }
+
+      .all {
+        max-height: 290px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .tiles, .stats-row {
         grid-template-columns: 1fr;
+      }
+
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 18px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bar i {
+      .bar i, .chip, input, .wpp-btn {
         transition: none;
       }
-
       .card {
         animation: none;
       }
@@ -423,50 +798,57 @@
   </style>
 </head>
 <body>
-  <!-- TOPO: título e botão de alternar tema claro/escuro -->
   <header class="hero">
-    <div style="text-align: right">
-      <button class="ic" id="th" aria-label="Alternar tema claro e escuro">🌓</button>
+    <div class="hero-inner">
+      <div class="topbar">
+        <span class="pill-top">📅 Maio a Outubro/2026 · Nov em apuração</span>
+        <button class="ic" id="th" aria-label="Alternar tema claro e escuro">🌓 Tema</button>
+      </div>
+      <div class="hero-title">
+        <h1><span>🎟️</span> Créditos do Bolão</h1>
+        <p>Consulte seu saldo detalhado por mês e simule o abatimento de novos jogos.</p>
+      </div>
     </div>
-    <div style="font-size: 2rem">🎟️</div>
-    <h1>Créditos do Bolão</h1>
-    <p>Digite seu nome, veja seus créditos e simule o abatimento.</p>
   </header>
 
-  <!-- BUSCA: campo de nome + lista de sugestões (preenchida pelo JavaScript) -->
-  <main class="wrap">
-    <section class="card">
-      <label for="q" class="lbl" style="margin-top: 0">Quem é você?</label>
-      <div class="sb">
-        <input id="q" type="text" placeholder="Digite seu nome…" autocomplete="off" autocapitalize="words" enterkeyhint="search">
-        <!-- Botão ✕: limpa o campo (só aparece quando há texto) -->
-        <button id="cl" class="x" type="button" aria-label="Limpar nome" hidden>✕</button>
-        <ul id="sg" class="sug" hidden></ul>
-      </div>
-      <!-- Botão que abre/fecha a lista com todos os nomes; clicar num nome preenche a busca e mostra as informações -->
-      <div class="q">
-        <button id="sa" type="button" class="lk" aria-expanded="false">📋 Mostrar todos os nomes</button>
-      </div>
-      <ul id="all" class="sug all" hidden></ul>
+  <main class="layout">
+    <!-- COLUNA ESQUERDA (DESKTOP) / TOPO (MOBILE): BUSCA E LISTA -->
+    <aside class="sidebar">
+      <section class="card">
+        <label for="q" class="lbl">
+          <span>Participante</span>
+          <span id="count-badge" style="color: var(--pri)">85 nomes</span>
+        </label>
+        <div class="sb">
+          <span class="sb-icon">🔍</span>
+          <input id="q" type="text" placeholder="Buscar por nome…" autocomplete="off" autocapitalize="words" enterkeyhint="search">
+          <button id="cl" class="x" type="button" aria-label="Limpar nome" hidden>✕</button>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filtrar por situação">
+          <button type="button" class="f-btn active" data-st="all">Todos</button>
+          <button type="button" class="f-btn" data-st="0">Ativos 2026</button>
+          <button type="button" class="f-btn" data-st="1">Sem bolão 26</button>
+          <button type="button" class="f-btn" data-st="2">Fora</button>
+        </div>
+
+        <button id="sa" type="button" class="lk mobile-toggle" aria-expanded="false">📋 Mostrar lista de participantes</button>
+
+        <ul id="list" class="sug all collapsed-mobile"></ul>
+      </section>
+    </aside>
+
+    <!-- COLUNA DIREITA (DESKTOP) / CORPO (MOBILE): RESULTADO E SIMULADOR -->
+    <section class="content">
+      <div id="res" aria-live="polite"></div>
+      <p class="note" style="text-align: center; margin-top: 8px">
+        Dados da planilha geral e dos bolões de maio a outubro/2026 (novembro em apuração). Viu algo errado? Fale com o organizador.
+      </p>
     </section>
-
-    <!-- RESULTADO: o JavaScript escreve aqui o cartão do participante, o simulador e as mensagens -->
-    <div id="res" aria-live="polite">
-      <div class="card msg">
-        Comece digitando seu nome acima.<br>
-        <small>Não precisa de acento nem do nome completo.</small>
-      </div>
-    </div>
-
-    <p class="note" style="text-align: center">
-      Dados da planilha geral e dos bolões de maio a outubro/2026 (novembro em apuração). Viu algo errado? Fale com o organizador.
-    </p>
   </main>
 
   <script>
-    /* ====== DADOS ======
-       Veja o guia no topo do arquivo. MS = nomes dos meses de 2026 (posição = índice usado nos dados); MC = cor de cada mês.
-       ST = texto de cada status; SC = classe de cor de cada status (ok / wn / of). */
+    /* ====== DADOS ====== */
     const D = [
       ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
       ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
@@ -481,7 +863,7 @@
       ["Bruno Gasparoni Labre de Lemos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Clenio Weuter e Silva", 2, [], [["Abril/25", 75]]],
-      ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]]],
       ["Danilo Esser Souza Silva", 2, [], [["Setembro (ant.)", 203], ["Abril/25", 75]]],
       ["Davi Moreira de Freitas", 0, [[2, 2, 153]], [["Set/25", 906], ["Dez/25", 160]]],
       ["Debora Martins Medeiros", 1, [], [["Abril/25", 75]]],
@@ -558,23 +940,23 @@
     const MS = ["Maio", "Junho", "Agosto", "Setembro", "Outubro", "Novembro"];
     const MC = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4"];
     const ST = ["Ativo em 2026", "No grupo · sem bolão em 2026", "Fora do grupo"];
+    const ST_SHORT = ["Ativo", "Sem 2026", "Fora"];
     const SC = ["ok", "wn", "of"];
 
-    /* ====== FUNÇÕES AUXILIARES ======
-       $   = atalho para getElementById
-       nm  = normaliza texto (sem acento, minúsculo): "João" e "joao" são tratados como iguais
-       esc = ESCAPA texto antes de usar em innerHTML. Obrigatório para qualquer texto vindo de
-             digitação ou de nomes, para evitar injeção de código. Não remover.
-       brl = formata centavos como moeda brasileira (ex.: 919 vira R$ 9,19)
-       sum = soma o último item de cada linha (os centavos) */
+    /* ====== FUNÇÕES AUXILIARES ====== */
     const $ = id => document.getElementById(id);
     const nm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const brl = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const sum = a => a.reduce((t, x) => t + x[x.length - 1], 0);
+    const ini = n => {
+      const w = n.trim().split(/\s+/);
+      return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+    };
 
-    /* Pré-processa cada pessoa: cria campos de apoio. t26 = total 2026, t25 = total anteriores,
-       t = total disponível (calculado aqui, nunca digitado), k = nome normalizado para a busca. */
+    let activeFilter = "all";
+    let selectedId = null;
+
     D.forEach((p, i) => {
       p.i = i;
       p.n = p[0];
@@ -586,17 +968,20 @@
       p.t25 = sum(p.b);
       p.t = p.t26 + p.t25;
       p.k = nm(p.n);
+      p.ini = ini(p.n);
     });
 
-    /* BUSCA: separa o que foi digitado em palavras; a pessoa aparece se TODAS as palavras
-       estiverem no nome (ex.: "vilmar guim" acha "Vilmar Guimaraes"). */
     const toks = q => nm(q).split(/\s+/).filter(Boolean);
-    const find = q => {
-      const t = toks(q);
-      return t.length ? D.filter(p => t.every(x => p.k.includes(x))) : [];
-    };
 
-    /* Distância de edição (Levenshtein): conta quantas letras diferem entre duas palavras. */
+    function filterList(q, st) {
+      const t = toks(q);
+      return D.filter(p => {
+        const matchSt = st === "all" || String(p.s) === st;
+        const matchTx = !t.length || t.every(x => p.k.includes(x));
+        return matchSt && matchTx;
+      });
+    }
+
     function lev(a, b) {
       const d = [...Array(b.length + 1).keys()];
       for (let i = 1; i <= a.length; i++) {
@@ -611,10 +996,9 @@
       return d[b.length];
     }
 
-    /* SUGESTÃO "Você quis dizer": quando não há resultado exato, procura nomes parecidos
-       (tolera 1 erro em palavras curtas e 2 nas longas) e devolve até 3. */
     function near(q) {
       const t = toks(q);
+      if (!t.length) return [];
       return D
         .map(p => {
           const w = p.k.split(" ");
@@ -632,7 +1016,6 @@
         .map(x => x[1]);
     }
 
-    /* Animação do total (número subindo). Sem animação se o aparelho pedir menos movimento. */
     function count(el, to) {
       if (!to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         el.textContent = brl(to);
@@ -641,66 +1024,230 @@
       let t0;
       const f = t => {
         t0 ??= t;
-        const k = Math.min((t - t0) / 600, 1);
+        const k = Math.min((t - t0) / 550, 1);
         el.textContent = brl(Math.round(to * (1 - Math.pow(1 - k, 3))));
-        k < 1 && requestAnimationFrame(f);
+        if (k < 1) requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
     }
 
-    /* MOSTRA O PARTICIPANTE: monta o cartão (status, total, barra, créditos 2026 e anteriores)
-       e o cartão do simulador. Os textos do resultado são montados aqui; os nomes passam por esc(). */
-    function show(p) {
-      $("q").value = p.n;
-      $("sg").hidden = true;
-      $("cl").hidden = false;
+    /* MONTA TEXTO DO EXTRATO PARA WHATSAPP */
+    function formatWhatsAppText(p) {
+      const lines = [
+        `🎟️ *Extrato de Créditos — ${p.n}*`,
+        `📌 Status: ${ST[p.s]}`,
+        `💰 *Total disponível:* ${brl(p.t)} (2026: ${brl(p.t26)} | Anteriores: ${brl(p.t25)})`
+      ];
+
+      if (p.a.length || p.nv) {
+        lines.push("", "📅 *Créditos novos (2026):*");
+        p.a.forEach(([m, c, v]) => {
+          lines.push(`• ${MS[m]} (${c} cota${c > 1 ? "s" : ""}): ${brl(v)}`);
+        });
+        if (p.nv) {
+          lines.push(`• Novembro (${p.nv} cota${p.nv > 1 ? "s" : ""}): ⏳ Processando créditos`);
+        }
+      }
+
+      if (p.b.length) {
+        lines.push("", "⏪ *Créditos anteriores:*");
+        p.b.forEach(([l, v]) => {
+          lines.push(`• ${l}: ${brl(v)}`);
+        });
+      }
+
+      return lines.join("\n");
+    }
+
+    async function copyWhatsApp(p, btn) {
+      const text = formatWhatsAppText(p);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const orig = btn.innerHTML;
+        btn.classList.add("copied");
+        btn.innerHTML = "✅ Copiado!";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.innerHTML = orig;
+        }, 2000);
+      } catch {
+        btn.innerHTML = "⚠️ Falha ao copiar";
+        setTimeout(() => {
+          btn.innerHTML = "📲 Copiar p/ WhatsApp";
+        }, 2000);
+      }
+    }
+
+    /* RENDERIZA A LISTA LATERAL */
+    function renderSidebar() {
+      const q = $("q").value;
+      const matches = filterList(q, activeFilter);
+      $("count-badge").textContent = `${matches.length} ${matches.length === 1 ? "nome" : "nomes"}`;
+
+      const listEl = $("list");
+      if (!matches.length) {
+        listEl.innerHTML = `<li style="cursor:default;color:var(--mut);justify-content:center;padding:18px">Nenhum participante neste filtro</li>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map(p => `
+        <li data-i="${p.i}" class="${p.i === selectedId ? "selected" : ""}">
+          <div class="person-info">
+            <span class="avatar-sm">${esc(p.ini)}</span>
+            <span class="person-name" title="${esc(p.n)}">${esc(p.n)}</span>
+          </div>
+          <span class="badge ${SC[p.s]}">${ST_SHORT[p.s]}</span>
+        </li>
+      `).join("");
+    }
+
+    /* TELA INICIAL (SEM NINGUÉM SELECIONADO) */
+    function renderWelcome() {
+      selectedId = null;
+      renderSidebar();
+      const ativos = D.filter(p => p.s === 0).length;
+      const emNov = D.filter(p => p.nv).length;
+
+      $("res").innerHTML = `
+        <section class="card empty-hero">
+          <div class="empty-icon">👈</div>
+          <h3>Selecione um participante</h3>
+          <p class="note" style="max-width:420px;margin:6px auto 0">
+            Digite seu nome na busca ou clique diretamente na lista de participantes para visualizar o extrato detalhado e simular abatimentos.
+          </p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <b>${D.length}</b>
+              <small>Participantes</small>
+            </div>
+            <div class="stat-box">
+              <b>${ativos}</b>
+              <small>Ativos em 2026</small>
+            </div>
+            <div class="stat-box">
+              <b>${emNov}</b>
+              <small>No bolão de Nov</small>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* EXIBE CARTÃO DO PARTICIPANTE */
+    function show(p, updateInput = true) {
+      selectedId = p.i;
+      if (updateInput) {
+        $("q").value = p.n;
+        $("cl").hidden = false;
+      }
+      renderSidebar();
 
       const n26 = p.a
-        .map(([m, c, v]) => `<div class="chip" style="--c:${MC[m]}"><b>${brl(v)}</b><small><i class="dt"></i>${MS[m]} · ${c} cota${c > 1 ? "s" : ""}</small></div>`)
-        .join("") + (p.nv ? `<div class="chip pend" style="--c:${MC[5]}"><b>⏳ Processando créditos</b><small><i class="dt"></i>Novembro · ${p.nv} cota${p.nv > 1 ? "s" : ""}</small></div>` : "");
+        .map(([m, c, v]) => `
+          <div class="chip" style="--c:${MC[m]}">
+            <b>${brl(v)}</b>
+            <small><i class="dt"></i>${MS[m]} · ${c} cota${c > 1 ? "s" : ""}</small>
+          </div>
+        `)
+        .join("") + (p.nv ? `
+          <div class="chip pend" style="--c:${MC[5]}">
+            <b>⏳ Processando créditos</b>
+            <small><i class="dt"></i>Novembro · ${p.nv} cota${p.nv > 1 ? "s" : ""}</small>
+          </div>
+        ` : "");
 
       const n25 = p.b
-        .map(([l, v]) => `<div class="chip"><b>${brl(v)}</b><small>${l}</small></div>`)
+        .map(([l, v]) => `
+          <div class="chip">
+            <b>${brl(v)}</b>
+            <small>${esc(l)}</small>
+          </div>
+        `)
         .join("");
 
       const nt = [
         "",
-        '<p class="note">Está no grupo, mas não participou dos bolões de 2026 listados.</p>',
-        '<p class="note">Consta como fora do grupo. Os créditos seguem registrados para conferência.</p>'
+        '<p class="note" style="margin:0 0 12px">Está no grupo, mas não participou dos bolões de 2026 listados.</p>',
+        '<p class="note" style="margin:0 0 12px">Consta como fora do grupo. Os créditos seguem registrados para conferência.</p>'
       ][p.s];
 
       $("res").innerHTML = `
         <section class="card">
-          <span class="badge ${SC[p.s]}">${ST[p.s]}</span>
-          <h2>${esc(p.n)}</h2>
+          <div class="profile-head">
+            <div class="profile-main">
+              <div class="avatar-lg">${esc(p.ini)}</div>
+              <div>
+                <span class="badge ${SC[p.s]}">${ST[p.s]}</span>
+                <h2>${esc(p.n)}</h2>
+              </div>
+            </div>
+            <button type="button" class="wpp-btn" id="copy-wpp" title="Copiar extrato formatado para WhatsApp">
+              📲 Copiar p/ WhatsApp
+            </button>
+          </div>
+
           ${nt}
-          <div class="lbl" style="margin-top:14px">Total disponível</div>
-          <div class="total" id="tt"></div>
-          ${p.nv ? '<p class="note" style="margin:-6px 0 10px">Novembro em apuração: ainda não entra no total.</p>' : ""}
-          ${p.t
-            ? `<div class="bar"><i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i><i style="width:${p.t25 / p.t * 100}%;background:var(--pri2)"></i></div><div class="note" style="margin-top:6px"><span style="color:var(--pri)">●</span> 2026: ${brl(p.t26)} &nbsp; <span style="color:var(--pri2)">●</span> Anteriores: ${brl(p.t25)}</div>`
-            : '<p class="note">Sem créditos disponíveis no momento.</p>'}
+
+          <div class="balance-box">
+            <div class="lbl" style="margin-bottom:2px">Total disponível para abatimento</div>
+            <div class="total" id="tt"></div>
+            ${p.nv ? '<p class="note" style="margin:-6px 0 12px">⏳ Novembro em apuração: o valor será somado após o fechamento.</p>' : ""}
+            ${p.t ? `
+              <div class="bar">
+                <i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i>
+                <i style="width:${p.t25 / p.t * 100}%;background:var(--pri2)"></i>
+              </div>
+              <div class="legend">
+                <span><b style="color:var(--pri)">●</b> 2026: ${brl(p.t26)}</span>
+                <span><b style="color:var(--pri2)">●</b> Anteriores: ${brl(p.t25)}</span>
+              </div>
+            ` : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>'}
+          </div>
+
           <div class="lbl">Créditos novos (2026)</div>
           ${n26 ? `<div class="chips">${n26}</div>` : '<p class="note">Nenhum crédito em 2026 nos bolões listados.</p>'}
+
           <div class="lbl">Créditos anteriores</div>
           ${n25 ? `<div class="chips">${n25}</div>` : '<p class="note">Nenhum crédito anterior.</p>'}
         </section>
+
         <section class="card">
-          <h3>Simulador de abatimento</h3>
-          <p class="note" style="margin:4px 0 12px">Informe um valor e veja quanto do seu crédito seria usado.</p>
-          <input id="v" inputmode="decimal" autocomplete="off" placeholder="Ex.: 50,00" aria-label="Valor em reais">
-          <div class="q">${[10, 20, 50, 100].map(x => `<button data-v="${x}">R$ ${x}</button>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3>🧮 Simulador de abatimento</h3>
+            <span class="note">Saldo base: <b>${brl(p.t)}</b></span>
+          </div>
+          <p class="note" style="margin:4px 0 12px">Informe o valor da sua participação para calcular quanto será abatido e quanto falta pagar.</p>
+
+          <div class="sim-grid">
+            <input id="v" inputmode="decimal" autocomplete="off" placeholder="Ex.: 50,00" aria-label="Valor em reais">
+            ${p.t > 0 ? `<button type="button" class="lk" data-v="${(p.t / 100).toFixed(2)}">Usar saldo total</button>` : ""}
+          </div>
+
+          <div class="q">
+            ${[10, 20, 30, 50, 100].map(x => `<button type="button" data-v="${x}">R$ ${x}</button>`).join("")}
+          </div>
           <div id="sim" style="margin-top:14px"></div>
         </section>
       `;
 
       count($("tt"), p.t);
+      $("copy-wpp").onclick = e => copyWhatsApp(p, e.currentTarget);
       $("v").oninput = () => sim(p);
       sim(p);
     }
 
-    /* SIMULADOR DE ABATIMENTO: lê o valor digitado (aceita vírgula e "R$"), converte para centavos e calcula:
-       usado = menor entre valor e crédito | restante = crédito - usado | a pagar = quanto passar do crédito. */
+    /* SIMULADOR */
     function sim(p) {
       const el = $("sim");
       const s = $("v").value.trim().replace(/\s/g, "").replace(/^R\$/i, "").replace(",", ".");
@@ -724,7 +1271,9 @@
 
       el.innerHTML = `
         <div class="bar"><i style="width:${pc}%;background:var(--ok)"></i></div>
-        <p class="note" style="margin:6px 0 0">${!c ? "" : pg ? `O crédito cobre ${pc}% do valor. Você paga a diferença.` : "✅ Seu crédito cobre 100% do valor."}</p>
+        <p class="note" style="margin:8px 0 0">
+          ${!c ? "" : pg ? `O crédito cobre <b>${pc}%</b> do valor. Você paga a diferença.` : "✅ Seu crédito cobre <b>100%</b> do valor."}
+        </p>
         <div class="tiles">
           <div class="tile"><b>${brl(u)}</b><small>Crédito usado</small></div>
           <div class="tile"><b>${brl(r)}</b><small>Crédito restante</small></div>
@@ -733,92 +1282,107 @@
       `;
     }
 
-    /* A CADA LETRA DIGITADA: 1 resultado = abre direto; vários = lista para escolher;
-       nenhum = tenta sugerir nomes parecidos; campo vazio = volta à mensagem inicial. */
+    /* BUSCA EM TEMPO REAL */
     function onq() {
       const q = $("q").value;
-      const m = find(q);
-      const sg = $("sg");
-      const res = $("res");
       $("cl").hidden = !q;
 
+      if (q.trim()) {
+        $("list").classList.remove("collapsed-mobile");
+        $("sa").textContent = "🔼 Ocultar lista de participantes";
+        $("sa").setAttribute("aria-expanded", "true");
+      }
+
+      const m = filterList(q, activeFilter);
+      renderSidebar();
+
       if (!q.trim()) {
-        sg.hidden = true;
-        res.innerHTML = '<div class="card msg">Comece digitando seu nome acima.<br><small>Não precisa de acento nem do nome completo.</small></div>';
+        if (selectedId === null) renderWelcome();
         return;
       }
 
       if (m.length === 1) {
-        show(m[0]);
+        show(m[0], false);
         return;
       }
 
-      if (m.length) {
-        sg.innerHTML = m.slice(0, 6).map(p => `<li data-i="${p.i}"><span>${esc(p.n)}</span><span class="badge ${SC[p.s]}">${ST[p.s]}</span></li>`).join("");
-        sg.hidden = false;
-        res.innerHTML = `<div class="card msg">${m.length} pessoas encontradas. Escolha seu nome na lista${m.length > 6 ? " ou digite mais letras" : ""}.</div>`;
-        return;
+      if (!m.length) {
+        const n = near(q);
+        $("res").innerHTML = `
+          <div class="card msg">
+            Nenhum nome encontrado para “${esc(q.trim())}”.
+            ${n.length ? `
+              <div class="q" style="justify-content:center;margin-top:12px">
+                <span class="note" style="width:100%">Você quis dizer:</span>
+                ${n.map(p => `<button type="button" class="lk" data-i="${p.i}">${esc(p.n)}</button>`).join("")}
+              </div>
+            ` : "<br><small>Verifique a ortografia ou limpe os filtros acima.</small>"}
+          </div>
+        `;
       }
-
-      sg.hidden = true;
-      const n = near(q);
-      res.innerHTML = `<div class="card msg">Nenhum nome encontrado para “${esc(q.trim())}”.${n.length ? `<div class="q" style="justify-content:center"><span class="note" style="width:100%">Você quis dizer:</span>${n.map(p => `<button class="lk" data-i="${p.i}">${esc(p.n)}</button>`).join("")}</div>` : "<br><small>Confira a digitação.</small>"}</div>`;
     }
 
-    /* EVENTOS: digitar atualiza a busca; Enter abre o primeiro resultado. */
+    /* EVENTOS */
     $("q").addEventListener("input", onq);
     $("q").addEventListener("keydown", e => {
       if (e.key === "Enter") {
-        const m = find($("q").value);
+        const m = filterList($("q").value, activeFilter);
         if (m.length) show(m[0]);
       }
     });
 
-    /* CLIQUES (um só ouvinte para a página toda): item da lista ou sugestão (data-i),
-       atalho de valor do simulador (data-v) e clique fora da lista para fechá-la. */
     document.addEventListener("click", e => {
-      const t = e.target.closest("[data-i],[data-v]");
-      if (t && t.dataset.i !== undefined) {
-        show(D[+t.dataset.i]);
-        if (t.closest("#all")) {
-          setAll(false);
+      const personEl = e.target.closest("[data-i]");
+      if (personEl) {
+        const p = D[+personEl.dataset.i];
+        show(p);
+        if (window.innerWidth <= 860) {
+          $("list").classList.add("collapsed-mobile");
+          $("sa").textContent = "📋 Mostrar lista de participantes";
+          $("sa").setAttribute("aria-expanded", "false");
           $("res").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
         }
         return;
       }
-      if (t && t.dataset.v) {
-        $("v").value = t.dataset.v.replace(".", ",");
+
+      const valEl = e.target.closest("[data-v]");
+      if (valEl && $("v")) {
+        $("v").value = valEl.dataset.v.replace(".", ",");
         $("v").dispatchEvent(new Event("input"));
         return;
       }
-      if (!e.target.closest(".sb")) $("sg").hidden = true;
+
+      const filterEl = e.target.closest("[data-st]");
+      if (filterEl) {
+        document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+        filterEl.classList.add("active");
+        activeFilter = filterEl.dataset.st;
+        renderSidebar();
+      }
     });
 
-    /* LISTA COMPLETA: setAll(true) monta e abre a lista com todos os nomes (apenas nome e status, sem saldos);
-       setAll(false) fecha. Clicar num nome é tratado no ouvinte de cliques acima: preenche a busca e mostra o cartão. */
-    function setAll(o) {
-      const l = $("all");
-      if (o) l.innerHTML = D.map(p => `<li data-i="${p.i}"><span>${esc(p.n)}</span><span class="badge ${SC[p.s]}">${ST[p.s]}</span></li>`).join("");
-      l.hidden = !o;
-      $("sa").textContent = o ? "🔼 Ocultar lista de nomes" : "📋 Mostrar todos os nomes";
-      $("sa").setAttribute("aria-expanded", o);
-    }
+    $("sa").onclick = () => {
+      const list = $("list");
+      const collapsed = list.classList.toggle("collapsed-mobile");
+      $("sa").textContent = collapsed ? "📋 Mostrar lista de participantes" : "🔼 Ocultar lista de participantes";
+      $("sa").setAttribute("aria-expanded", String(!collapsed));
+    };
 
-    $("sa").onclick = () => setAll($("all").hidden);
-
-    /* BOTÃO ✕ LIMPAR: apaga o campo, volta à mensagem inicial e devolve o foco ao campo de busca. */
     $("cl").onclick = () => {
       $("q").value = "";
-      onq();
+      $("cl").hidden = true;
+      renderWelcome();
       $("q").focus();
     };
 
-    /* BOTÃO DE TEMA: alterna entre claro e escuro (a escolha vale só enquanto a página está aberta). */
     $("th").onclick = () => {
       const r = document.documentElement;
-      const d = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+      const d = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       r.dataset.theme = d ? "light" : "dark";
     };
+
+    // Inicialização
+    renderWelcome();
   </script>
 </body>
 </html>
