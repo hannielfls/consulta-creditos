@@ -1,119 +1,176 @@
 <!DOCTYPE html>
 <!--
-  CRÉDITOS DO BOLÃO: site de consulta (pesquisa por nome + simulador de abatimento)
+  CRÉDITOS DO BOLÃO — versão modernizada
   Arquivo único: HTML + CSS + JavaScript, sem servidor e sem bibliotecas externas.
-  Funciona no GitHub Pages: basta substituir este index.html e fazer o commit.
+  Ajusta-se automaticamente a celulares, tablets e desktops.
 
-  COMO ATUALIZAR OS DADOS (quando chegarem novos meses ou mudar alguém de situação)
+  COMO ATUALIZAR OS DADOS
   1. Todos os dados estão na constante D, no início do script (procure por "const D = [").
   2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...], cotasNovembro]
-       (o 5º item só existe para quem está no bolão de novembro, que está em apuração)
        - status: 0 = ativo em 2026 | 1 = no grupo, sem bolão em 2026 | 2 = fora do grupo
-       - mês: posição na lista MS (0 Maio, 1 Junho, 2 Agosto, 3 Setembro, 4 Outubro). Para um mês novo,
-         acrescente o nome em MS e use a nova posição; tudo o mais se ajusta sozinho.
+       - mês: posição na lista MS (0 Maio, 1 Junho, 2 Agosto, 3 Setembro, 4 Outubro, 5 Novembro).
        - créditos anteriores: rótulo livre (ex.: "Dez/25") e valor em centavos.
+       - O 5º item (cotasNovembro) ainda existe para registrar quem participou do bolão de Novembro.
+         Como o bolão de Novembro foi processado com 0 retorno de crédito, o site mostra
+         "Processado · 0 retorno" e o valor (0) não altera o total de ninguém.
   3. Valores sempre em CENTAVOS inteiros (R$ 4,73 = 473) para evitar erro de arredondamento.
   4. Não existe campo "total": o script soma créditos de 2026 + anteriores.
   5. A coluna Julho da planilha geral foi ignorada de propósito (não conta no saldo).
-  6. Conferência: com os dados atuais são 85 pessoas e o total geral é R$ 736,43.
+  6. Conferência: 85 pessoas, total geral R$ 736,43.
   7. Manter a lista em ordem alfabética.
-  8. NOVEMBRO EM APURAÇÃO: o 5º item da pessoa (nº de cotas) mostra "Processando créditos" e não entra no total.
-       Quando o bolão encerrar: apague o 5º item, acrescente [5, cotas, centavos] à lista de meses da pessoa e o
-       site passa a somar. Para um mês seguinte, inclua o nome em MS e uma cor em MC.
+  8. Para um mês novo: acrescente o nome em MS e uma cor em MC, e use a nova posição.
 -->
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Consulta de créditos de bolões lotéricos: extrato por participante e simulador de abatimento.">
   <title>Créditos do Bolão</title>
   <style>
+    /* ====== TOKENS DE DESIGN ====== */
     :root {
-      --bg: #f1f5f9;
-      --bg-accent: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 45%),
-                   radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.12), transparent 40%);
-      --card: rgba(255, 255, 255, 0.92);
+      --bg: #f4f6fb;
+      --bg-accent:
+        radial-gradient(circle at 12% -8%, rgba(99, 102, 241, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 6%, rgba(168, 85, 247, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 110%, rgba(56, 189, 248, 0.10), transparent 50%);
+      --card: rgba(255, 255, 255, 0.86);
       --card-solid: #ffffff;
       --tx: #0f172a;
+      --tx-soft: #334155;
       --mut: #64748b;
-      --line: rgba(148, 163, 184, 0.28);
+      --line: rgba(148, 163, 184, 0.26);
+      --line-strong: rgba(148, 163, 184, 0.42);
       --pri: #4f46e5;
-      --pri-glow: rgba(79, 70, 229, 0.25);
-      --pri2: #9333ea;
+      --pri-2: #7c3aed;
+      --pri-glow: rgba(79, 70, 229, 0.22);
       --soft: #f8fafc;
       --soft-hover: #eef2ff;
       --ok: #059669;
       --okb: rgba(16, 185, 129, 0.14);
-      --wn: #d97706;
-      --wnb: rgba(245, 158, 11, 0.15);
+      --wn: #b45309;
+      --wnb: rgba(245, 158, 11, 0.16);
       --of: #475569;
       --ofb: rgba(100, 116, 139, 0.14);
       --bad: #dc2626;
-      --shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
-      --radius: 22px;
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --neutral: #06b6d4;
+      --neutral-b: rgba(6, 182, 212, 0.10);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.18), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 60px -20px rgba(15, 23, 42, 0.22), 0 8px 24px -12px rgba(15, 23, 42, 0.10);
+      --radius-sm: 12px;
+      --radius: 18px;
+      --radius-lg: 24px;
+      --ring: 0 0 0 4px var(--pri-glow);
+      --spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #070b14;
-        --bg-accent: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.18), transparent 45%),
-                     radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.14), transparent 40%);
-        --card: rgba(17, 24, 39, 0.85);
+        --bg: #070b16;
+        --bg-accent:
+          radial-gradient(circle at 12% -8%, rgba(99, 102, 241, 0.22), transparent 42%),
+          radial-gradient(circle at 88% 6%, rgba(168, 85, 247, 0.16), transparent 38%),
+          radial-gradient(circle at 50% 110%, rgba(56, 189, 248, 0.10), transparent 50%);
+        --card: rgba(17, 24, 39, 0.78);
         --card-solid: #111827;
         --tx: #f1f5f9;
+        --tx-soft: #cbd5e1;
         --mut: #94a3b8;
         --line: rgba(148, 163, 184, 0.16);
+        --line-strong: rgba(148, 163, 184, 0.28);
         --pri: #818cf8;
-        --pri-glow: rgba(129, 140, 248, 0.25);
-        --pri2: #c084fc;
-        --soft: rgba(30, 41, 59, 0.65);
-        --soft-hover: rgba(49, 46, 129, 0.45);
+        --pri-2: #c084fc;
+        --pri-glow: rgba(129, 140, 248, 0.28);
+        --soft: rgba(30, 41, 59, 0.62);
+        --soft-hover: rgba(49, 46, 129, 0.42);
         --ok: #34d399;
-        --okb: rgba(16, 185, 129, 0.16);
+        --okb: rgba(16, 185, 129, 0.18);
         --wn: #fbbf24;
         --wnb: rgba(245, 158, 11, 0.16);
         --of: #cbd5e1;
-        --ofb: rgba(148, 163, 184, 0.16);
+        --ofb: rgba(148, 163, 184, 0.18);
         --bad: #f87171;
-        --shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.5);
+        --neutral: #22d3ee;
+        --neutral-b: rgba(34, 211, 238, 0.14);
+        --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+        --shadow-lg: 0 28px 70px -20px rgba(0, 0, 0, 0.65);
       }
     }
 
     :root[data-theme="dark"] {
-      --bg: #070b14;
-      --bg-accent: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.18), transparent 45%),
-                   radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.14), transparent 40%);
-      --card: rgba(17, 24, 39, 0.85);
+      --bg: #070b16;
+      --bg-accent:
+        radial-gradient(circle at 12% -8%, rgba(99, 102, 241, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 6%, rgba(168, 85, 247, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 110%, rgba(56, 189, 248, 0.10), transparent 50%);
+      --card: rgba(17, 24, 39, 0.78);
       --card-solid: #111827;
       --tx: #f1f5f9;
+      --tx-soft: #cbd5e1;
       --mut: #94a3b8;
       --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.28);
       --pri: #818cf8;
-      --pri-glow: rgba(129, 140, 248, 0.25);
-      --pri2: #c084fc;
-      --soft: rgba(30, 41, 59, 0.65);
-      --soft-hover: rgba(49, 46, 129, 0.45);
+      --pri-2: #c084fc;
+      --pri-glow: rgba(129, 140, 248, 0.28);
+      --soft: rgba(30, 41, 59, 0.62);
+      --soft-hover: rgba(49, 46, 129, 0.42);
       --ok: #34d399;
-      --okb: rgba(16, 185, 129, 0.16);
+      --okb: rgba(16, 185, 129, 0.18);
       --wn: #fbbf24;
       --wnb: rgba(245, 158, 11, 0.16);
       --of: #cbd5e1;
-      --ofb: rgba(148, 163, 184, 0.16);
+      --ofb: rgba(148, 163, 184, 0.18);
       --bad: #f87171;
-      --shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.5);
+      --neutral: #22d3ee;
+      --neutral-b: rgba(34, 211, 238, 0.14);
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 28px 70px -20px rgba(0, 0, 0, 0.65);
     }
 
+    /* TEMA INTERMEDIÁRIO "dim" — sepia quente, entre o claro e o escuro.
+       Boa leitura à noite ou em ambientes de pouca luz, sem o contraste forte do dark. */
+    :root[data-theme="dim"] {
+      --bg: #1c1610;
+      --bg-accent:
+        radial-gradient(circle at 12% -8%, rgba(251, 191, 36, 0.10), transparent 42%),
+        radial-gradient(circle at 88% 6%, rgba(217, 119, 6, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 110%, rgba(180, 83, 9, 0.08), transparent 50%);
+      --card: rgba(42, 33, 24, 0.82);
+      --card-solid: #2a2118;
+      --tx: #f5e9d6;
+      --tx-soft: #e6d4ba;
+      --mut: #b89b78;
+      --line: rgba(184, 155, 120, 0.20);
+      --line-strong: rgba(184, 155, 120, 0.34);
+      --pri: #fbbf24;
+      --pri-2: #f59e0b;
+      --pri-glow: rgba(251, 191, 36, 0.24);
+      --soft: rgba(58, 46, 32, 0.70);
+      --soft-hover: rgba(78, 62, 40, 0.80);
+      --ok: #a3e635;
+      --okb: rgba(163, 230, 53, 0.16);
+      --wn: #fbbf24;
+      --wnb: rgba(251, 191, 36, 0.16);
+      --of: #d6c3a3;
+      --ofb: rgba(214, 195, 163, 0.16);
+      --bad: #f87171;
+      --neutral: #22d3ee;
+      --neutral-b: rgba(34, 211, 238, 0.14);
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 28px 70px -20px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ====== RESET ====== */
+    *, *::before, *::after { box-sizing: border-box; }
     html {
       scroll-padding-top: env(safe-area-inset-top, 0px);
       background: var(--bg);
+      -webkit-text-size-adjust: 100%;
     }
-
-    *, *::before, *::after {
-      box-sizing: inherit;
-    }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -121,83 +178,103 @@
       background-image: var(--bg-accent);
       background-attachment: fixed;
       color: var(--tx);
-      font: 15.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font: 15.5px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    button { font: inherit; }
+    input { font: inherit; }
 
-    /* TOPO */
+    /* ====== HERO / TOPO ====== */
     .hero {
       position: relative;
-      background: linear-gradient(135deg, #3730a3 0%, #5b21b6 50%, #7e22ce 100%);
       color: #fff;
-      padding: 18px 20px 84px;
+      padding: 18px 20px 92px;
       overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.16), transparent 50%),
+        linear-gradient(135deg, #312e81 0%, #5b21b6 45%, #7e22ce 100%);
     }
-
-    .hero::before {
+    .hero::after {
       content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 50%);
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 20% 90%, rgba(56, 189, 248, 0.20), transparent 45%);
       pointer-events: none;
     }
-
     .hero-inner {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       position: relative;
       z-index: 1;
     }
-
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-
     .pill-top {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 5px 12px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 13px;
       border-radius: 99px;
       font-size: 0.78rem;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
-
-    .hero-title {
-      text-align: center;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
+    .hero-title { text-align: center; max-width: 640px; margin: 0 auto; }
     .hero h1 {
       margin: 0 0 6px;
-      font-size: clamp(1.7rem, 3.5vw, 2.25rem);
+      font-size: clamp(1.8rem, 3.6vw, 2.4rem);
       font-weight: 800;
-      letter-spacing: -0.03em;
-      display: flex;
+      letter-spacing: -0.035em;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .hero p { margin: 0; opacity: 0.92; font-size: 0.98rem; }
+
+    /* Seletor de tema segmentado (3 opções) */
+    .theme-switch {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 99px;
+      padding: 3px;
+    }
+    .theme-switch button {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: transparent; border: 0;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.78rem; font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+    .theme-switch button:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
+    .theme-switch button.active {
+      background: rgba(255, 255, 255, 0.92);
+      color: #4f46e5;
     }
 
-    .hero p {
-      margin: 0;
-      opacity: 0.9;
-      font-size: 0.96rem;
-    }
-
-    /* LAYOUT PRINCIPAL (Desktop: 2 colunas | Mobile: 1 coluna) */
+    /* ====== LAYOUT ====== */
     .layout {
-      max-width: 1120px;
-      margin: -52px auto 0;
-      padding: 0 16px 48px;
+      max-width: 1160px;
+      margin: -60px auto 0;
+      padding: 0 16px 56px;
       display: grid;
       grid-template-columns: 360px 1fr;
       gap: 20px;
@@ -205,595 +282,310 @@
       position: relative;
       z-index: 2;
     }
+    .sidebar { position: sticky; top: 16px; }
 
-    .sidebar {
-      position: sticky;
-      top: 18px;
-    }
-
-    /* CARTÕES */
+    /* ====== CARTÃO ====== */
     .card {
       background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px) saturate(1.2);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 20px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
-      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideUp 0.4s var(--spring);
     }
-
-    @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } }
 
     .lbl {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--mut);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-      margin: 18px 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; color: var(--mut);
+      text-transform: uppercase; letter-spacing: 0.09em;
+      font-weight: 700; margin: 18px 0 10px;
     }
+    .lbl:first-child { margin-top: 0; }
 
-    .lbl:first-child {
-      margin-top: 0;
-    }
-
-    /* BUSCA */
-    .sb {
-      position: relative;
-    }
-
+    /* ====== BUSCA ====== */
+    .sb { position: relative; }
     .sb-icon {
-      position: absolute;
-      left: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--mut);
-      pointer-events: none;
-      font-size: 1.05rem;
+      position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+      color: var(--mut); pointer-events: none; font-size: 1rem;
     }
-
     input {
-      width: 100%;
-      font: inherit;
-      font-weight: 500;
-      color: var(--tx);
+      width: 100%; color: var(--tx);
       background: var(--card-solid);
       border: 1.5px solid var(--line);
       border-radius: 14px;
       padding: 13px 44px 13px 42px;
       outline: none;
+      font-weight: 500;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-
-    input#v {
-      padding-left: 16px;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    input:focus {
-      border-color: var(--pri);
-      box-shadow: 0 0 0 4px var(--pri-glow);
-    }
-
+    input::placeholder { color: var(--mut); }
+    input:focus { border-color: var(--pri); box-shadow: var(--ring); }
     .x {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      right: 8px;
-      width: 32px;
-      height: 32px;
-      border: 0;
-      border-radius: 50%;
-      background: var(--soft);
-      color: var(--mut);
-      font: inherit;
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
+      position: absolute; top: 50%; transform: translateY(-50%); right: 8px;
+      width: 30px; height: 30px; border: 0; border-radius: 50%;
+      background: var(--soft); color: var(--mut);
+      font-size: 0.85rem; cursor: pointer;
+      display: grid; place-items: center;
       transition: background 0.15s, color 0.15s;
     }
+    .x[hidden] { display: none; }
+    .x:hover { background: var(--soft-hover); color: var(--tx); }
 
-    .x[hidden] {
-      display: none;
-    }
-
-    .x:hover {
-      background: var(--soft-hover);
-      color: var(--tx);
-    }
-
-    /* FILTROS RÁPIDOS DE STATUS */
-    .filters {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    /* ====== FILTROS E ORDENAÇÃO ====== */
+    .toolbar {
+      display: flex; flex-direction: column; gap: 10px;
       margin-top: 12px;
     }
-
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .f-btn {
-      font: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 99px;
-      border: 1px solid var(--line);
-      background: var(--soft);
-      color: var(--mut);
-      cursor: pointer;
-      transition: all 0.15s;
+      font-size: 0.78rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 99px;
+      border: 1px solid var(--line); background: var(--soft); color: var(--mut);
+      cursor: pointer; transition: all 0.15s;
     }
+    .f-btn:hover { color: var(--tx); border-color: var(--pri); }
+    .f-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
 
-    .f-btn:hover {
-      color: var(--tx);
-      border-color: var(--pri);
+    .sort-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.76rem; color: var(--mut);
     }
-
-    .f-btn.active {
-      background: var(--pri);
-      color: #fff;
-      border-color: var(--pri);
+    .sort-row select {
+      flex: 1; font: inherit; font-size: 0.8rem; font-weight: 600;
+      color: var(--tx); background: var(--card-solid);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 7px 10px; outline: none; cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
     }
+    .sort-row select:focus { border-color: var(--pri); box-shadow: var(--ring); }
 
-    /* LISTA DE NOMES */
+    /* ====== LISTA DE NOMES ====== */
     .sug {
-      list-style: none;
-      margin: 12px 0 0;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--card-solid);
+      list-style: none; margin: 12px 0 0; padding: 0;
+      border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; background: var(--card-solid);
     }
-
     .all {
-      max-height: 410px;
-      overflow-y: auto;
+      max-height: 420px; overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) transparent;
     }
+    .all::-webkit-scrollbar { width: 8px; }
+    .all::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
 
     .sug li {
-      padding: 11px 14px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
+      padding: 11px 14px; cursor: pointer;
+      display: flex; justify-content: space-between; gap: 10px; align-items: center;
       border-top: 1px solid var(--line);
       transition: background 0.15s;
     }
+    .sug li:first-child { border-top: 0; }
+    .sug li:hover, .sug li.selected { background: var(--soft-hover); }
+    .sug li.selected { box-shadow: inset 3px 0 0 var(--pri); }
 
-    .sug li:first-child {
-      border-top: 0;
-    }
-
-    .sug li:hover, .sug li.selected {
-      background: var(--soft-hover);
-    }
-
-    .sug li.selected {
-      box-shadow: inset 3px 0 0 var(--pri);
-    }
-
-    .person-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .person-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar-sm {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--pri), var(--pri2));
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--pri), var(--pri-2));
+      color: #fff; font-size: 0.75rem; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0;
     }
-
     .person-name {
-      font-weight: 600;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 600; font-size: 0.9rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    /* SELOS */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 99px;
-      white-space: nowrap;
+    .person-val {
+      font-size: 0.78rem; color: var(--mut); font-weight: 600;
       flex-shrink: 0;
     }
+    mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 3px; padding: 0 1px; }
 
+    /* ====== SELOS ====== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px;
+      white-space: nowrap; flex-shrink: 0;
+    }
     .ok { color: var(--ok); background: var(--okb); }
     .wn { color: var(--wn); background: var(--wnb); }
     .of { color: var(--of); background: var(--ofb); }
 
-    /* CABEÇALHO DO PARTICIPANTE */
+    /* ====== CABEÇALHO DO PARTICIPANTE ====== */
     .profile-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
     }
-
-    .profile-main {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-      flex: 1 1 240px;
-    }
-
+    .profile-main { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 240px; }
     .avatar-lg {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--pri), var(--pri2));
-      color: #fff;
-      font-size: 1.25rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: 0 8px 20px var(--pri-glow);
+      width: 54px; height: 54px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--pri), var(--pri-2));
+      color: #fff; font-size: 1.3rem; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 10px 24px var(--pri-glow);
     }
-
     .profile-head h2 {
-      margin: 4px 0 0;
-      font-size: 1.35rem;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
+      margin: 4px 0 0; font-size: 1.35rem;
+      line-height: 1.25; letter-spacing: -0.02em;
     }
-
     .wpp-btn {
-      font: inherit;
-      font-size: 0.83rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 99px;
+      font-size: 0.83rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 15px; border-radius: 99px;
       border: 1px solid rgba(5, 150, 105, 0.35);
-      background: var(--okb);
-      color: var(--ok);
-      cursor: pointer;
-      transition: all 0.15s;
-      flex-shrink: 0;
+      background: var(--okb); color: var(--ok);
+      cursor: pointer; transition: all 0.15s; flex-shrink: 0;
     }
+    .wpp-btn:hover { background: var(--ok); color: #fff; border-color: var(--ok); transform: translateY(-1px); }
+    .wpp-btn.copied { background: var(--ok); color: #fff; border-color: var(--ok); }
 
-    .wpp-btn:hover {
-      background: var(--ok);
-      color: #fff;
-      border-color: var(--ok);
-      transform: translateY(-1px);
-    }
-
-    .wpp-btn.copied {
-      background: var(--ok);
-      color: #fff;
-      border-color: var(--ok);
-    }
-
-    /* DESTAQUE DE SALDO */
+    /* ====== DESTAQUE DE SALDO ====== */
     .balance-box {
-      background: var(--soft);
+      background: linear-gradient(135deg, var(--soft), transparent);
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 16px 18px;
+      padding: 18px 18px 16px;
       margin-bottom: 16px;
     }
-
     .total {
-      font-size: clamp(2.1rem, 4vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin: 4px 0 12px;
+      font-size: clamp(2.2rem, 4.4vw, 2.9rem);
+      font-weight: 800; letter-spacing: -0.035em;
+      line-height: 1.05; margin: 4px 0 12px;
       background: linear-gradient(135deg, var(--tx) 30%, var(--pri));
-      -webkit-background-clip: text;
+      -webkit-background-clip: text; background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    /* BARRAS */
-    .bar {
-      height: 10px;
-      border-radius: 99px;
-      background: var(--line);
-      overflow: hidden;
-      display: flex;
-    }
-
-    .bar i {
-      display: block;
-      height: 100%;
-      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
+    /* ====== BARRAS ====== */
+    .bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; display: flex; }
+    .bar i { display: block; height: 100%; transition: width 0.5s var(--spring); }
     .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: var(--mut);
+      display: flex; flex-wrap: wrap; gap: 14px;
+      margin-top: 10px; font-size: 0.84rem; color: var(--mut);
     }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
 
-    .legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-    }
-
-    /* CHIPS DE CRÉDITOS */
+    /* ====== CHIPS DE CRÉDITOS ====== */
     .chips {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 10px;
     }
-
     .chip {
       background: var(--soft);
       border: 1px solid var(--line);
       border-left: 4px solid var(--c, var(--pri));
       border-radius: 14px;
       padding: 11px 13px;
-      transition: transform 0.15s ease;
+      transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
     }
-
-    .chip:hover {
-      transform: translateY(-2px);
-    }
-
-    .chip b {
-      display: block;
-      font-size: 1.05rem;
-      margin-bottom: 2px;
-    }
-
-    .chip small {
-      color: var(--mut);
-      font-size: 0.8rem;
-      display: flex;
-      align-items: center;
-    }
-
+    .chip:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .chip b { display: block; font-size: 1.06rem; margin-bottom: 2px; }
+    .chip small { color: var(--mut); font-size: 0.8rem; display: flex; align-items: center; }
     .dt {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--c);
-      margin-right: 6px;
-      flex-shrink: 0;
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--c); margin-right: 6px; flex-shrink: 0;
     }
-
     .pend {
       border: 1px dashed var(--c);
       border-left: 4px solid var(--c);
-      background: rgba(6, 182, 212, 0.06);
+      background: var(--neutral-b);
     }
+    .pend b { font-size: 0.9rem; color: var(--tx); }
 
-    .pend b {
-      font-size: 0.88rem;
-      color: var(--tx);
-    }
-
-    /* SIMULADOR */
-    .sim-grid {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .q {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
+    /* ====== SIMULADOR ====== */
+    .q { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
     .q button, .ic, .lk {
-      font: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: var(--card-solid);
-      color: var(--tx);
-      border-radius: 99px;
-      padding: 7px 14px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--line); background: var(--card-solid);
+      color: var(--tx); border-radius: 99px; padding: 7px 14px;
       transition: all 0.15s;
     }
-
-    .q button:hover, .lk:hover {
-      border-color: var(--pri);
-      background: var(--soft-hover);
-      color: var(--pri);
-    }
-
-    .ic {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px);
-      border-color: rgba(255, 255, 255, 0.25);
-      color: #fff;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-    }
-
-    .ic:hover {
-      background: rgba(255, 255, 255, 0.26);
-    }
+    .q button:hover, .lk:hover { border-color: var(--pri); background: var(--soft-hover); color: var(--pri); }
 
     .tiles {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
     }
-
     .tile {
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 8px;
-      text-align: center;
+      background: var(--soft); border: 1px solid var(--line);
+      border-radius: 14px; padding: 12px 8px; text-align: center;
     }
+    .tile b { display: block; font-size: 1.12rem; margin-bottom: 2px; }
+    .tile small { color: var(--mut); font-size: 0.76rem; font-weight: 600; }
 
-    .tile b {
-      display: block;
-      font-size: 1.12rem;
-      margin-bottom: 2px;
-    }
-
-    .tile small {
-      color: var(--mut);
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
-
-    /* ESTADO INICIAL / RESUMO GERAL */
-    .empty-hero {
-      text-align: center;
-      padding: 28px 16px;
-    }
-
+    /* ====== ESTADO INICIAL ====== */
+    .empty-hero { text-align: center; padding: 28px 16px; }
     .empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-      display: grid;
-      place-items: center;
-      font-size: 1.6rem;
-      margin: 0 auto 14px;
+      width: 60px; height: 60px; border-radius: 18px;
+      background: var(--soft); border: 1px solid var(--line);
+      display: grid; place-items: center;
+      font-size: 1.7rem; margin: 0 auto 14px;
     }
-
     .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 20px;
-      text-align: center;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-top: 22px; text-align: center;
     }
-
     .stat-box {
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 8px;
+      background: var(--soft); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px 8px;
     }
+    .stat-box b { display: block; font-size: 1.2rem; color: var(--pri); }
+    .stat-box small { color: var(--mut); font-size: 0.75rem; }
 
-    .stat-box b {
-      display: block;
-      font-size: 1.15rem;
-      color: var(--pri);
-    }
+    .msg { color: var(--mut); text-align: center; padding: 24px 14px; }
+    .note { font-size: 0.85rem; color: var(--mut); }
+    h3 { margin: 0; font-size: 1.12rem; }
 
-    .stat-box small {
-      color: var(--mut);
-      font-size: 0.75rem;
-    }
-
-    .msg {
-      color: var(--mut);
-      text-align: center;
-      padding: 24px 14px;
-    }
-
-    .note {
-      font-size: 0.85rem;
-      color: var(--mut);
-    }
-
-    h3 {
-      margin: 0;
-      font-size: 1.12rem;
-    }
-
-    /* BOTÃO MOBILE PARA EXPANDIR LISTA */
+    /* ====== MOBILE ====== */
     .mobile-toggle {
-      display: none;
-      width: 100%;
-      margin-top: 10px;
-      justify-content: center;
+      display: none; width: 100%; margin-top: 10px; justify-content: center;
     }
 
-    /* RESPONSIVIDADE TABLET / MOBILE */
     @media (max-width: 860px) {
       .layout {
         grid-template-columns: 1fr;
-        max-width: 640px;
-        gap: 14px;
+        max-width: 660px; gap: 14px;
       }
-
-      .sidebar {
-        position: static;
-      }
-
-      .mobile-toggle {
-        display: inline-flex;
-      }
-
-      .all.collapsed-mobile {
-        display: none;
-      }
-
-      .all {
-        max-height: 290px;
-      }
+      .sidebar { position: static; }
+      .mobile-toggle { display: inline-flex; }
+      .all.collapsed-mobile { display: none; }
+      .all { max-height: 300px; }
     }
-
     @media (max-width: 440px) {
-      .tiles, .stats-row {
-        grid-template-columns: 1fr;
-      }
-
-      .sim-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .card {
-        padding: 16px;
-        border-radius: 18px;
-      }
+      .tiles, .stats-row { grid-template-columns: 1fr; }
+      .card { padding: 16px; border-radius: 20px; }
+      .hero { padding: 16px 16px 84px; }
+      .theme-switch button { padding: 6px 9px; font-size: 0.72rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar i, .chip, input, .wpp-btn, .icon-btn { transition: none; }
+      .card { animation: none; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .bar i, .chip, input, .wpp-btn {
-        transition: none;
-      }
-      .card {
-        animation: none;
-      }
+    /* ====== RODAPÉ ====== */
+    .footer {
+      max-width: 1160px; margin: 0 auto;
+      padding: 8px 16px 36px;
+      text-align: center;
+      color: var(--mut); font-size: 0.8rem;
+    }
+    .footer a { color: var(--pri); text-decoration: none; font-weight: 600; }
+
+    /* ====== IMPRESSÃO ====== */
+    @media print {
+      .hero, .sidebar, .footer, .mobile-toggle, .wpp-btn, .filters, .sort-row, .q { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      body { background: #fff; }
     }
   </style>
 </head>
@@ -801,8 +593,12 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="topbar">
-        <span class="pill-top">📅 Maio a Outubro/2026 · Nov em apuração</span>
-        <button class="ic" id="th" aria-label="Alternar tema claro e escuro">🌓 Tema</button>
+        <span class="pill-top">📅 Maio a Novembro/2026 · Nov processado (0 retorno)</span>
+        <div class="theme-switch" id="th" role="group" aria-label="Selecionar tema">
+          <button type="button" data-theme-set="light" aria-label="Tema claro">☀️ Claro</button>
+          <button type="button" data-theme-set="dim" aria-label="Tema intermediário">🌗 Dim</button>
+          <button type="button" data-theme-set="dark" aria-label="Tema escuro">🌙 Escuro</button>
+        </div>
       </div>
       <div class="hero-title">
         <h1><span>🎟️</span> Créditos do Bolão</h1>
@@ -812,7 +608,6 @@
   </header>
 
   <main class="layout">
-    <!-- COLUNA ESQUERDA (DESKTOP) / TOPO (MOBILE): BUSCA E LISTA -->
     <aside class="sidebar">
       <section class="card">
         <label for="q" class="lbl">
@@ -825,11 +620,21 @@
           <button id="cl" class="x" type="button" aria-label="Limpar nome" hidden>✕</button>
         </div>
 
-        <div class="filters" role="group" aria-label="Filtrar por situação">
-          <button type="button" class="f-btn active" data-st="all">Todos</button>
-          <button type="button" class="f-btn" data-st="0">Ativos 2026</button>
-          <button type="button" class="f-btn" data-st="1">Sem bolão 26</button>
-          <button type="button" class="f-btn" data-st="2">Fora</button>
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filtrar por situação">
+            <button type="button" class="f-btn active" data-st="all">Todos</button>
+            <button type="button" class="f-btn" data-st="0">Ativos 2026</button>
+            <button type="button" class="f-btn" data-st="1">Sem bolão 26</button>
+            <button type="button" class="f-btn" data-st="2">Fora</button>
+          </div>
+          <div class="sort-row">
+            <span>Ordenar:</span>
+            <select id="sort" aria-label="Ordenar lista">
+              <option value="name">Nome (A→Z)</option>
+              <option value="total">Maior saldo</option>
+              <option value="total26">Maior saldo 2026</option>
+            </select>
+          </div>
         </div>
 
         <button id="sa" type="button" class="lk mobile-toggle" aria-expanded="false">📋 Mostrar lista de participantes</button>
@@ -838,17 +643,20 @@
       </section>
     </aside>
 
-    <!-- COLUNA DIREITA (DESKTOP) / CORPO (MOBILE): RESULTADO E SIMULADOR -->
     <section class="content">
       <div id="res" aria-live="polite"></div>
       <p class="note" style="text-align: center; margin-top: 8px">
-        Dados da planilha geral e dos bolões de maio a outubro/2026 (novembro em apuração). Viu algo errado? Fale com o organizador.
+        Dados da planilha geral e dos bolões de maio a novembro/2026. O bolão de novembro foi processado sem retorno de crédito. Viu algo errado? Fale com o organizador.
       </p>
     </section>
   </main>
 
+  <footer class="footer">
+    Créditos do Bolão · arquivo único HTML/CSS/JS · funciona offline e em GitHub Pages.
+  </footer>
+
   <script>
-    /* ====== DADOS ====== */
+    /* ====== DADOS (85 pessoas — ordem alfabética) ====== */
     const D = [
       ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
       ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
@@ -953,8 +761,13 @@
       const w = n.trim().split(/\s+/);
       return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
     };
+    const fmtShort = c => {
+      // valor curto para a lista lateral: R$ 12,34
+      return brl(c).replace("R$", "").trim();
+    };
 
     let activeFilter = "all";
+    let activeSort = "name";
     let selectedId = null;
 
     D.forEach((p, i) => {
@@ -963,10 +776,10 @@
       p.s = p[1];
       p.a = p[2];
       p.b = p[3];
-      p.nv = p[4];
+      p.nv = p[4]; // cotas de novembro (bolão processado com 0 retorno)
       p.t26 = sum(p.a);
       p.t25 = sum(p.b);
-      p.t = p.t26 + p.t25;
+      p.t = p.t26 + p.t25; // novembro não soma nada (0 retorno)
       p.k = nm(p.n);
       p.ini = ini(p.n);
     });
@@ -982,11 +795,18 @@
       });
     }
 
+    function sortList(arr) {
+      const a = [...arr];
+      if (activeSort === "total") a.sort((x, y) => y.t - x.t || x.n.localeCompare(y.n));
+      else if (activeSort === "total26") a.sort((x, y) => y.t26 - x.t26 || x.n.localeCompare(y.n));
+      else a.sort((x, y) => x.n.localeCompare(y.n));
+      return a;
+    }
+
     function lev(a, b) {
       const d = [...Array(b.length + 1).keys()];
       for (let i = 1; i <= a.length; i++) {
-        let p = d[0];
-        d[0] = i;
+        let p = d[0]; d[0] = i;
         for (let j = 1; j <= b.length; j++) {
           const t = d[j];
           d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1));
@@ -1016,6 +836,32 @@
         .map(x => x[1]);
     }
 
+    function highlight(name, q) {
+      const t = toks(q);
+      if (!t.length) return esc(name);
+      let out = esc(name);
+      const norm = nm(name);
+      t.forEach(tok => {
+        const re = new RegExp("(" + tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+        // aplica sobre o texto escapado, casando insensível a acento
+        const low = out.toLowerCase();
+        let res = "", i = 0;
+        const nlow = norm;
+        while (i < out.length) {
+          const seg = nlow.slice(i, i + tok.length);
+          if (seg === tok) {
+            res += "<mark>" + out.slice(i, i + tok.length) + "</mark>";
+            i += tok.length;
+          } else {
+            res += out[i];
+            i++;
+          }
+        }
+        out = res;
+      });
+      return out;
+    }
+
     function count(el, to) {
       if (!to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         el.textContent = brl(to);
@@ -1024,38 +870,33 @@
       let t0;
       const f = t => {
         t0 ??= t;
-        const k = Math.min((t - t0) / 550, 1);
+        const k = Math.min((t - t0) / 600, 1);
         el.textContent = brl(Math.round(to * (1 - Math.pow(1 - k, 3))));
         if (k < 1) requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
     }
 
-    /* MONTA TEXTO DO EXTRATO PARA WHATSAPP */
+    /* ====== TEXTO DO EXTRATO PARA WHATSAPP ====== */
     function formatWhatsAppText(p) {
       const lines = [
         `🎟️ *Extrato de Créditos — ${p.n}*`,
         `📌 Status: ${ST[p.s]}`,
         `💰 *Total disponível:* ${brl(p.t)} (2026: ${brl(p.t26)} | Anteriores: ${brl(p.t25)})`
       ];
-
       if (p.a.length || p.nv) {
         lines.push("", "📅 *Créditos novos (2026):*");
         p.a.forEach(([m, c, v]) => {
           lines.push(`• ${MS[m]} (${c} cota${c > 1 ? "s" : ""}): ${brl(v)}`);
         });
         if (p.nv) {
-          lines.push(`• Novembro (${p.nv} cota${p.nv > 1 ? "s" : ""}): ⏳ Processando créditos`);
+          lines.push(`• Novembro (${p.nv} cota${p.nv > 1 ? "s" : ""}): ✓ Processado · 0 retorno`);
         }
       }
-
       if (p.b.length) {
         lines.push("", "⏪ *Créditos anteriores:*");
-        p.b.forEach(([l, v]) => {
-          lines.push(`• ${l}: ${brl(v)}`);
-        });
+        p.b.forEach(([l, v]) => lines.push(`• ${l}: ${brl(v)}`));
       }
-
       return lines.join("\n");
     }
 
@@ -1067,32 +908,25 @@
         } else {
           const ta = document.createElement("textarea");
           ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
+          ta.style.position = "fixed"; ta.style.opacity = "0";
           document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
+          ta.select(); document.execCommand("copy");
           document.body.removeChild(ta);
         }
         const orig = btn.innerHTML;
         btn.classList.add("copied");
         btn.innerHTML = "✅ Copiado!";
-        setTimeout(() => {
-          btn.classList.remove("copied");
-          btn.innerHTML = orig;
-        }, 2000);
+        setTimeout(() => { btn.classList.remove("copied"); btn.innerHTML = orig; }, 2000);
       } catch {
         btn.innerHTML = "⚠️ Falha ao copiar";
-        setTimeout(() => {
-          btn.innerHTML = "📲 Copiar p/ WhatsApp";
-        }, 2000);
+        setTimeout(() => { btn.innerHTML = "📲 Copiar p/ WhatsApp"; }, 2000);
       }
     }
 
-    /* RENDERIZA A LISTA LATERAL */
+    /* ====== RENDERIZA LISTA LATERAL ====== */
     function renderSidebar() {
       const q = $("q").value;
-      const matches = filterList(q, activeFilter);
+      const matches = sortList(filterList(q, activeFilter));
       $("count-badge").textContent = `${matches.length} ${matches.length === 1 ? "nome" : "nomes"}`;
 
       const listEl = $("list");
@@ -1105,26 +939,27 @@
         <li data-i="${p.i}" class="${p.i === selectedId ? "selected" : ""}">
           <div class="person-info">
             <span class="avatar-sm">${esc(p.ini)}</span>
-            <span class="person-name" title="${esc(p.n)}">${esc(p.n)}</span>
+            <span class="person-name" title="${esc(p.n)}">${highlight(p.n, q)}</span>
           </div>
-          <span class="badge ${SC[p.s]}">${ST_SHORT[p.s]}</span>
+          <span class="person-val">${fmtShort(p.t)}</span>
         </li>
       `).join("");
     }
 
-    /* TELA INICIAL (SEM NINGUÉM SELECIONADO) */
+    /* ====== TELA INICIAL ====== */
     function renderWelcome() {
       selectedId = null;
       renderSidebar();
       const ativos = D.filter(p => p.s === 0).length;
       const emNov = D.filter(p => p.nv).length;
+      const totalGeral = D.reduce((s, p) => s + p.t, 0);
 
       $("res").innerHTML = `
         <section class="card empty-hero">
           <div class="empty-icon">👈</div>
           <h3>Selecione um participante</h3>
-          <p class="note" style="max-width:420px;margin:6px auto 0">
-            Digite seu nome na busca ou clique diretamente na lista de participantes para visualizar o extrato detalhado e simular abatimentos.
+          <p class="note" style="max-width:440px;margin:6px auto 0">
+            Digite o nome na busca ou clique na lista de participantes para ver o extrato detalhado e simular abatimentos.
           </p>
           <div class="stats-row">
             <div class="stat-box">
@@ -1136,15 +971,18 @@
               <small>Ativos em 2026</small>
             </div>
             <div class="stat-box">
-              <b>${emNov}</b>
-              <small>No bolão de Nov</small>
+              <b>${brl(totalGeral)}</b>
+              <small>Total geral</small>
             </div>
           </div>
+          <p class="note" style="margin-top:16px">
+            ${emNov} participantes no bolão de Novembro — <b>processado com 0 retorno de crédito</b>.
+          </p>
         </section>
       `;
     }
 
-    /* EXIBE CARTÃO DO PARTICIPANTE */
+    /* ====== CARTÃO DO PARTICIPANTE ====== */
     function show(p, updateInput = true) {
       selectedId = p.i;
       if (updateInput) {
@@ -1159,10 +997,9 @@
             <b>${brl(v)}</b>
             <small><i class="dt"></i>${MS[m]} · ${c} cota${c > 1 ? "s" : ""}</small>
           </div>
-        `)
-        .join("") + (p.nv ? `
+        `).join("") + (p.nv ? `
           <div class="chip pend" style="--c:${MC[5]}">
-            <b>⏳ Processando créditos</b>
+            <b>✓ Processado · 0 retorno</b>
             <small><i class="dt"></i>Novembro · ${p.nv} cota${p.nv > 1 ? "s" : ""}</small>
           </div>
         ` : "");
@@ -1173,8 +1010,7 @@
             <b>${brl(v)}</b>
             <small>${esc(l)}</small>
           </div>
-        `)
-        .join("");
+        `).join("");
 
       const nt = [
         "",
@@ -1202,15 +1038,15 @@
           <div class="balance-box">
             <div class="lbl" style="margin-bottom:2px">Total disponível para abatimento</div>
             <div class="total" id="tt"></div>
-            ${p.nv ? '<p class="note" style="margin:-6px 0 12px">⏳ Novembro em apuração: o valor será somado após o fechamento.</p>' : ""}
+            ${p.nv ? '<p class="note" style="margin:-6px 0 12px">ℹ️ Novembro processado: bolão sem retorno de crédito (0). Valor não altera o saldo.</p>' : ""}
             ${p.t ? `
               <div class="bar">
                 <i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i>
-                <i style="width:${p.t25 / p.t * 100}%;background:var(--pri2)"></i>
+                <i style="width:${p.t25 / p.t * 100}%;background:var(--pri-2)"></i>
               </div>
               <div class="legend">
                 <span><b style="color:var(--pri)">●</b> 2026: ${brl(p.t26)}</span>
-                <span><b style="color:var(--pri2)">●</b> Anteriores: ${brl(p.t25)}</span>
+                <span><b style="color:var(--pri-2)">●</b> Anteriores: ${brl(p.t25)}</span>
               </div>
             ` : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>'}
           </div>
@@ -1229,10 +1065,7 @@
           </div>
           <p class="note" style="margin:4px 0 12px">Informe o valor da sua participação para calcular quanto será abatido e quanto falta pagar.</p>
 
-          <div class="sim-grid">
-            <input id="v" inputmode="decimal" autocomplete="off" placeholder="Ex.: 50,00" aria-label="Valor em reais">
-            ${p.t > 0 ? `<button type="button" class="lk" data-v="${(p.t / 100).toFixed(2)}">Usar saldo total</button>` : ""}
-          </div>
+          <input id="v" inputmode="decimal" autocomplete="off" placeholder="Ex.: 50,00" aria-label="Valor em reais">
 
           <div class="q">
             ${[10, 20, 30, 50, 100].map(x => `<button type="button" data-v="${x}">R$ ${x}</button>`).join("")}
@@ -1247,17 +1080,13 @@
       sim(p);
     }
 
-    /* SIMULADOR */
+    /* ====== SIMULADOR ====== */
     function sim(p) {
       const el = $("sim");
       const s = $("v").value.trim().replace(/\s/g, "").replace(/^R\$/i, "").replace(",", ".");
       const v = Number(s);
 
-      if (!s) {
-        el.innerHTML = "";
-        return;
-      }
-
+      if (!s) { el.innerHTML = ""; return; }
       if (!isFinite(v) || v < 0) {
         el.innerHTML = '<p class="note">Informe um valor positivo, por exemplo 50,00.</p>';
         return;
@@ -1282,7 +1111,7 @@
       `;
     }
 
-    /* BUSCA EM TEMPO REAL */
+    /* ====== BUSCA EM TEMPO REAL ====== */
     function onq() {
       const q = $("q").value;
       $("cl").hidden = !q;
@@ -1300,12 +1129,7 @@
         if (selectedId === null) renderWelcome();
         return;
       }
-
-      if (m.length === 1) {
-        show(m[0], false);
-        return;
-      }
-
+      if (m.length === 1) { show(m[0], false); return; }
       if (!m.length) {
         const n = near(q);
         $("res").innerHTML = `
@@ -1322,13 +1146,17 @@
       }
     }
 
-    /* EVENTOS */
+    /* ====== EVENTOS ====== */
     $("q").addEventListener("input", onq);
     $("q").addEventListener("keydown", e => {
       if (e.key === "Enter") {
         const m = filterList($("q").value, activeFilter);
         if (m.length) show(m[0]);
       }
+    });
+    $("sort").addEventListener("change", e => {
+      activeSort = e.target.value;
+      renderSidebar();
     });
 
     document.addEventListener("click", e => {
@@ -1344,14 +1172,12 @@
         }
         return;
       }
-
       const valEl = e.target.closest("[data-v]");
-      if (valEl && $("v")) {
+      if (valEl && $("v") && $("v").tagName) {
         $("v").value = valEl.dataset.v.replace(".", ",");
         $("v").dispatchEvent(new Event("input"));
         return;
       }
-
       const filterEl = e.target.closest("[data-st]");
       if (filterEl) {
         document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
@@ -1375,11 +1201,34 @@
       $("q").focus();
     };
 
-    $("th").onclick = () => {
-      const r = document.documentElement;
-      const d = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      r.dataset.theme = d ? "light" : "dark";
-    };
+    /* ====== TEMA (3 opções: claro / dim / escuro), persistente em localStorage ====== */
+    const THEME_KEY = "bolao-theme";
+    const THEME_META = { light: "#f4f6fb", dim: "#1c1610", dark: "#070b16" };
+
+    function resolveInitialTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dim" || saved === "dark") return saved;
+      return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function applyTheme(t) {
+      document.documentElement.dataset.theme = t;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", THEME_META[t] || THEME_META.light);
+      document.querySelectorAll("#th [data-theme-set]").forEach(b => {
+        b.classList.toggle("active", b.dataset.themeSet === t);
+      });
+    }
+
+    document.querySelectorAll("#th [data-theme-set]").forEach(b => {
+      b.addEventListener("click", () => {
+        const t = b.dataset.themeSet;
+        try { localStorage.setItem(THEME_KEY, t); } catch {}
+        applyTheme(t);
+      });
+    });
+
+    applyTheme(resolveInitialTheme());
 
     // Inicialização
     renderWelcome();
