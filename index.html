@@ -6,13 +6,19 @@
 
   COMO ATUALIZAR OS DADOS
   1. Todos os dados estão na constante D, no início do script (procure por "const D = [").
-  2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...], cotasNovembro]
+  2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...], cotasNovembro, consumed?]
        - status: 0 = ativo em 2026 | 1 = no grupo, sem bolão em 2026 | 2 = fora do grupo
-       - mês: posição na lista MS (0 Maio, 1 Junho, 2 Agosto, 3 Setembro, 4 Outubro, 5 Novembro).
+       - mês: posição na lista MS (0 Maio, 1 Junho, 2 Agosto, 3 Setembro, 4 Outubro, 5 Novembro, 6 Dezembro).
        - créditos anteriores: rótulo livre (ex.: "Dez/25") e valor em centavos.
        - O 5º item (cotasNovembro) ainda existe para registrar quem participou do bolão de Novembro.
          Como o bolão de Novembro foi processado com 0 retorno de crédito, o site mostra
          "Processado · 0 retorno" e o valor (0) não altera o total de ninguém.
+       - O 7º item (opcional, objeto) marca quem já teve os créditos CONSUMIDOS num bolão:
+         {label:"Dez/26", value:971, status:"aguardando"}.
+         Quando presente: o total disponível vira R$ 0,00, aparece a tag "créditos usados no bolão de <label>"
+         no nome, um card "<label> · Aguardando sorteio" mostra o valor consumido, e o histórico antigo
+         fica escondido atrás do botão "Ver histórico anterior" (com valores riscados).
+         status pode ser "aguardando" (antes do sorteio) ou "processado" (após o sorteio).
   3. Valores sempre em CENTAVOS inteiros (R$ 4,73 = 473) para evitar erro de arredondamento.
   4. Não existe campo "total": o script soma créditos de 2026 + anteriores.
   5. A coluna Julho da planilha geral foi ignorada de propósito (não conta no saldo).
@@ -502,6 +508,106 @@
     }
     .pend b { font-size: 0.9rem; color: var(--tx); }
 
+    /* ====== TAG DE CRÉDITO USADO + HISTÓRICO OCULTO ====== */
+    .used-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--neutral-b);
+      color: var(--neutral);
+      white-space: nowrap;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .used-tag-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--neutral-b);
+      color: var(--neutral);
+      margin-left: 8px;
+      vertical-align: middle;
+      border: 1px solid rgba(6, 182, 212, 0.25);
+    }
+    /* chip "Aguardando sorteio" — igual ao pend mas com tom âmbar */
+    .chip.await {
+      border: 1px dashed var(--c);
+      border-left: 4px solid var(--c);
+      background: rgba(245, 158, 11, 0.10);
+    }
+    .chip.await b {
+      font-size: 0.92rem;
+      color: var(--tx);
+    }
+    /* chips do histórico antigo (riscado, tom acinzentado) */
+    .chip.consumed {
+      opacity: 0.55;
+      background: var(--soft);
+    }
+    .chip.consumed b {
+      text-decoration: line-through;
+      text-decoration-color: var(--mut);
+      text-decoration-thickness: 1.5px;
+      color: var(--mut);
+    }
+    .chip.consumed small {
+      color: var(--mut);
+      text-decoration: line-through;
+    }
+    .history-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--mut);
+      border-radius: 99px;
+      padding: 7px 14px;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+    .history-toggle:hover {
+      border-color: var(--pri);
+      background: var(--soft-hover);
+      color: var(--pri);
+    }
+    .history-old {
+      margin-top: 10px;
+      display: none;
+    }
+    .history-old.show {
+      display: block;
+      animation: slideUp 0.3s var(--spring);
+    }
+    .history-old .chips {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+    .consumed-banner {
+      background: var(--neutral-b);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: var(--neutral);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .consumed-banner b { color: var(--tx); }
+
     /* ====== SIMULADOR ====== */
     .q { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
     .q button, .ic, .lk {
@@ -593,7 +699,7 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="topbar">
-        <span class="pill-top">📅 Maio a Novembro/2026 · Nov processado (0 retorno)</span>
+        <span class="pill-top">📅 Maio a Dezembro/2026 · Dez/26 aguardando sorteio</span>
         <div class="theme-switch" id="th" role="group" aria-label="Selecionar tema">
           <button type="button" data-theme-set="light" aria-label="Tema claro">☀️ Claro</button>
           <button type="button" data-theme-set="dim" aria-label="Tema intermediário">🌗 Dim</button>
@@ -660,15 +766,15 @@
     const D = [
       ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
       ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
-      ["Alessandro Moreira Garcia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Alessandro Moreira Garcia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Alex de Souza Silva", 1, [], [["Abril/25", 75]]],
       ["Alexandre Fukuda", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
       ["Aliane Veloso Mendes Etho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1],
-      ["Allan Borges Pontes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]]],
+      ["Allan Borges Pontes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Alvaro Nogueira Lara", 1, [], [["Abril/25", 75]]],
       ["Andre Luiz Gouveia", 1, [], [["Abril/25", 75]]],
       ["Andre Luiz da Silva Campos", 2, [], [["Dez/25", 160]]],
-      ["Bruno Gasparoni Labre de Lemos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Bruno Gasparoni Labre de Lemos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Clenio Weuter e Silva", 2, [], [["Abril/25", 75]]],
       ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]]],
@@ -691,28 +797,28 @@
       ["Giann Frabizzio Sell Rossi", 2, [], []],
       ["Graziela Gomes Pereira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Guilherme de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Gustavo Pagliari Flores", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Hanniel Fernando", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Gustavo Pagliari Flores", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Hanniel Fernando", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Jefferson Raimundo dos Santos", 1, [], [["Dez/25", 160]]],
-      ["Jonathan Queiroz Marfil", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 2],
+      ["Jonathan Queiroz Marfil", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1048, status:"aguardando"}],
       ["Jorge Washiya", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Set/25", 906], ["Dez/25", 160]], 1],
       ["João Adolfo Silva Machado", 0, [[2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]]],
-      ["João Luiz da Silva Cruz", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["João Luiz da Silva Cruz", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:1048, status:"aguardando"}],
       ["Julio Cesar Alves Esquerdo", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Juvanio R da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Leandro Diullas Sperandio", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Juvanio R da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Leandro Diullas Sperandio", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Leandro Nery Nacimento", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Leonardo Eldi Akaji", 0, [[0, 1, 122], [3, 1, 473]], [["Dez/25", 160]]],
       ["Leonardo Mayer Delfiaco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Leonildo R Sousa", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Lucas Cusinato Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Luis Carlos Colicchio Raymundo", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Luiz Clovis de Carvalho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Lucas Cusinato Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Luis Carlos Colicchio Raymundo", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Luiz Clovis de Carvalho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1, {label:"Dez/26", value:2199, status:"aguardando"}],
       ["Manoel Souza Lisboa", 1, [], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44]]],
       ["Marcel Henrique Trabuco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Marcelo Bispo da Silva", 0, [[0, 2, 244], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 2, 104]], [], 1],
-      ["Marcio Manoel Oliveira Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 2],
-      ["Marcus Vinicius Ribeiro Jacobina", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Marcio Manoel Oliveira Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 2, {label:"Dez/26", value:919, status:"aguardando"}],
+      ["Marcus Vinicius Ribeiro Jacobina", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Maria Alves de Lima Torres", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Mario Alburqueq ue Junior", 1, [], [["Abril/25", 75]]],
       ["Michel Anderson Friedrich Passos", 2, [], [["Setembro (ant.)", 203]]],
@@ -729,12 +835,12 @@
       ["Reginaldo do Santos Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Reinaldo Narumi Shinmachi", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Set/25", 906], ["Dez/25", 160]], 2],
       ["Ricardo Macedo Vargas Goncalves", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Dez/25", 160]], 1],
-      ["Riuji M Auzani Queiroz", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Riuji M Auzani Queiroz", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Rodrigo Bernadino de Almeida", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473]], [["Abril/25", 75]], 2],
-      ["Rosemery Apolinario de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Rosimeire Hirako", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Rosemery Apolinario de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Rosimeire Hirako", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Sergio Borges Marques", 1, [], [["Set/25", 906]]],
-      ["Sormane Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Sormane Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Tania Almeida da Costa", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Tassio Carvalho Soares de Souza", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Thiago Mendes", 2, [], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203]]],
@@ -742,11 +848,11 @@
       ["Tiago Silveira D Orta", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Valter Ferreira Fantoni", 1, [], [["Abril/25", 75]]],
       ["Victor Aguiar B. Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
-      ["Vilmar Guimaraes", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 2, 104]], [["Dez/25", 160]], 2]
+      ["Vilmar Guimaraes", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1222, status:"aguardando"}]
     ];
 
-    const MS = ["Maio", "Junho", "Agosto", "Setembro", "Outubro", "Novembro"];
-    const MC = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4"];
+    const MS = ["Maio", "Junho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    const MC = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4", "#f43f5e"];
     const ST = ["Ativo em 2026", "No grupo · sem bolão em 2026", "Fora do grupo"];
     const ST_SHORT = ["Ativo", "Sem 2026", "Fora"];
     const SC = ["ok", "wn", "of"];
@@ -777,9 +883,13 @@
       p.a = p[2];
       p.b = p[3];
       p.nv = p[4]; // cotas de novembro (bolão processado com 0 retorno)
+      // 6º elemento (opcional): {label, value, status} — créditos já consumidos num bolão.
+      //   status: "aguardando" | "processado". Quando presente, o total disponível é 0 e o
+      //   histórico antigo fica escondido atrás do botão "Ver histórico anterior".
+      p.consumed = p[5] || null;
       p.t26 = sum(p.a);
       p.t25 = sum(p.b);
-      p.t = p.t26 + p.t25; // novembro não soma nada (0 retorno)
+      p.t = p.consumed ? 0 : (p.t26 + p.t25); // se consumido, saldo disponível = 0
       p.k = nm(p.n);
       p.ini = ini(p.n);
     });
@@ -881,21 +991,30 @@
     function formatWhatsAppText(p) {
       const lines = [
         `🎟️ *Extrato de Créditos — ${p.n}*`,
-        `📌 Status: ${ST[p.s]}`,
-        `💰 *Total disponível:* ${brl(p.t)} (2026: ${brl(p.t26)} | Anteriores: ${brl(p.t25)})`
+        `📌 Status: ${ST[p.s]}`
       ];
-      if (p.a.length || p.nv) {
-        lines.push("", "📅 *Créditos novos (2026):*");
-        p.a.forEach(([m, c, v]) => {
-          lines.push(`• ${MS[m]} (${c} cota${c > 1 ? "s" : ""}): ${brl(v)}`);
-        });
-        if (p.nv) {
-          lines.push(`• Novembro (${p.nv} cota${p.nv > 1 ? "s" : ""}): ✓ Processado · 0 retorno`);
+      if (p.consumed) {
+        lines.push(`✅ *Créditos usados no bolão de ${p.consumed.label}*`);
+        lines.push(`💰 Valor consumido: ${brl(p.consumed.value)} — ⏳ Aguardando sorteio`);
+        lines.push(`💰 *Total disponível:* R$ 0,00`);
+        lines.push("", "📅 *Histórico (créditos já consumidos):*");
+        p.a.forEach(([m, c, v]) => lines.push(`• ${MS[m]} (${c}c): ${brl(v)}`));
+        if (p.nv) lines.push(`• Novembro (${p.nv}c): ✓ Processado · 0 retorno`);
+        if (p.b.length) {
+          lines.push("", "⏪ *Créditos anteriores:*");
+          p.b.forEach(([l, v]) => lines.push(`• ${l}: ${brl(v)}`));
         }
-      }
-      if (p.b.length) {
-        lines.push("", "⏪ *Créditos anteriores:*");
-        p.b.forEach(([l, v]) => lines.push(`• ${l}: ${brl(v)}`));
+      } else {
+        lines.push(`💰 *Total disponível:* ${brl(p.t)} (2026: ${brl(p.t26)} | Anteriores: ${brl(p.t25)})`);
+        if (p.a.length || p.nv) {
+          lines.push("", "📅 *Créditos novos (2026):*");
+          p.a.forEach(([m, c, v]) => lines.push(`• ${MS[m]} (${c}c): ${brl(v)}`));
+          if (p.nv) lines.push(`• Novembro (${p.nv}c): ✓ Processado · 0 retorno`);
+        }
+        if (p.b.length) {
+          lines.push("", "⏪ *Créditos anteriores:*");
+          p.b.forEach(([l, v]) => lines.push(`• ${l}: ${brl(v)}`));
+        }
       }
       return lines.join("\n");
     }
@@ -939,7 +1058,7 @@
         <li data-i="${p.i}" class="${p.i === selectedId ? "selected" : ""}">
           <div class="person-info">
             <span class="avatar-sm">${esc(p.ini)}</span>
-            <span class="person-name" title="${esc(p.n)}">${highlight(p.n, q)}</span>
+            <span class="person-name" title="${esc(p.n)}">${highlight(p.n, q)}${p.consumed ? ' <span class="used-tag-name" style="margin-left:4px">✅ ' + esc(p.consumed.label) + '</span>' : ""}</span>
           </div>
           <span class="person-val">${fmtShort(p.t)}</span>
         </li>
@@ -952,6 +1071,8 @@
       renderSidebar();
       const ativos = D.filter(p => p.s === 0).length;
       const emNov = D.filter(p => p.nv).length;
+      const consumidos = D.filter(p => p.consumed);
+      const totalConsumido = consumidos.reduce((s, p) => s + p.consumed.value, 0);
       const totalGeral = D.reduce((s, p) => s + p.t, 0);
 
       $("res").innerHTML = `
@@ -972,12 +1093,17 @@
             </div>
             <div class="stat-box">
               <b>${brl(totalGeral)}</b>
-              <small>Total geral</small>
+              <small>Total disponível</small>
             </div>
           </div>
           <p class="note" style="margin-top:16px">
             ${emNov} participantes no bolão de Novembro — <b>processado com 0 retorno de crédito</b>.
           </p>
+          ${consumidos.length ? `
+            <p class="note" style="margin-top:8px">
+              ✅ <b>${consumidos.length} participantes</b> com créditos usados no bolão de ${esc(consumidos[0].consumed.label)} — total <b>${brl(totalConsumido)}</b> aguardando sorteio.
+            </p>
+          ` : ""}
         </section>
       `;
     }
@@ -991,22 +1117,33 @@
       }
       renderSidebar();
 
-      const n26 = p.a
+      const isConsumed = !!p.consumed;
+
+      // chips de 2026 (ativos OU riscados se consumido)
+      const n26Active = p.a
         .map(([m, c, v]) => `
-          <div class="chip" style="--c:${MC[m]}">
+          <div class="chip ${isConsumed ? "consumed" : ""}" style="--c:${MC[m]}">
             <b>${brl(v)}</b>
             <small><i class="dt"></i>${MS[m]} · ${c} cota${c > 1 ? "s" : ""}</small>
           </div>
         `).join("") + (p.nv ? `
-          <div class="chip pend" style="--c:${MC[5]}">
+          <div class="chip pend ${isConsumed ? "consumed" : ""}" style="--c:${MC[5]}">
             <b>✓ Processado · 0 retorno</b>
             <small><i class="dt"></i>Novembro · ${p.nv} cota${p.nv > 1 ? "s" : ""}</small>
           </div>
         ` : "");
 
+      // card do bolão em que os créditos foram usados (ex.: Dez/26 · Aguardando sorteio)
+      const consumedCard = p.consumed ? `
+        <div class="chip await" style="--c:${MC[6]}">
+          <b>${brl(p.consumed.value)} · ⏳ Aguardando sorteio</b>
+          <small><i class="dt"></i>${esc(p.consumed.label)} · créditos usados</small>
+        </div>
+      ` : "";
+
       const n25 = p.b
         .map(([l, v]) => `
-          <div class="chip">
+          <div class="chip ${isConsumed ? "consumed" : ""}">
             <b>${brl(v)}</b>
             <small>${esc(l)}</small>
           </div>
@@ -1018,6 +1155,19 @@
         '<p class="note" style="margin:0 0 12px">Consta como fora do grupo. Os créditos seguem registrados para conferência.</p>'
       ][p.s];
 
+      // banner + botão "Ver histórico anterior" só para consumidos
+      const consumedBanner = isConsumed ? `
+        <div class="consumed-banner">
+          <span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.</span>
+        </div>
+      ` : "";
+
+      const historyToggle = isConsumed && (n26Active || n25) ? `
+        <button type="button" class="history-toggle" id="histToggle">
+          📂 Ver histórico anterior (créditos já usados)
+        </button>
+      ` : "";
+
       $("res").innerHTML = `
         <section class="card">
           <div class="profile-head">
@@ -1025,7 +1175,7 @@
               <div class="avatar-lg">${esc(p.ini)}</div>
               <div>
                 <span class="badge ${SC[p.s]}">${ST[p.s]}</span>
-                <h2>${esc(p.n)}</h2>
+                <h2>${esc(p.n)}${isConsumed ? '<span class="used-tag-name">✅ créditos usados no bolão de ' + esc(p.consumed.label) + '</span>' : ""}</h2>
               </div>
             </div>
             <button type="button" class="wpp-btn" id="copy-wpp" title="Copiar extrato formatado para WhatsApp">
@@ -1034,12 +1184,13 @@
           </div>
 
           ${nt}
+          ${consumedBanner}
 
           <div class="balance-box">
             <div class="lbl" style="margin-bottom:2px">Total disponível para abatimento</div>
             <div class="total" id="tt"></div>
-            ${p.nv ? '<p class="note" style="margin:-6px 0 12px">ℹ️ Novembro processado: bolão sem retorno de crédito (0). Valor não altera o saldo.</p>' : ""}
-            ${p.t ? `
+            ${isConsumed ? '<p class="note" style="margin:-6px 0 12px">⏳ Créditos já usados no bolão de ' + esc(p.consumed.label) + ' — aguardando sorteio.</p>' : (p.nv ? '<p class="note" style="margin:-6px 0 12px">ℹ️ Novembro processado: bolão sem retorno de crédito (0). Valor não altera o saldo.</p>' : "")}
+            ${!isConsumed && p.t ? `
               <div class="bar">
                 <i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i>
                 <i style="width:${p.t25 / p.t * 100}%;background:var(--pri-2)"></i>
@@ -1048,14 +1199,26 @@
                 <span><b style="color:var(--pri)">●</b> 2026: ${brl(p.t26)}</span>
                 <span><b style="color:var(--pri-2)">●</b> Anteriores: ${brl(p.t25)}</span>
               </div>
-            ` : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>'}
+            ` : (isConsumed ? '<p class="note" style="margin:0">Saldo disponível: <b>R$ 0,00</b>.</p>' : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>')}
           </div>
 
-          <div class="lbl">Créditos novos (2026)</div>
-          ${n26 ? `<div class="chips">${n26}</div>` : '<p class="note">Nenhum crédito em 2026 nos bolões listados.</p>'}
+          ${isConsumed ? `
+            <div class="lbl">Créditos usados no bolão de ${esc(p.consumed.label)}</div>
+            ${consumedCard ? `<div class="chips">${consumedCard}</div>` : '<p class="note">—</p>'}
 
-          <div class="lbl">Créditos anteriores</div>
-          ${n25 ? `<div class="chips">${n25}</div>` : '<p class="note">Nenhum crédito anterior.</p>'}
+            ${historyToggle}
+            <div class="history-old" id="histOld">
+              <div class="lbl" style="margin-top:14px">Histórico anterior (créditos já consumidos)</div>
+              ${n26Active ? `<div class="chips">${n26Active}</div>` : '<p class="note">Nenhum crédito em 2026.</p>'}
+              ${n25 ? `<div class="lbl" style="margin-top:14px">Créditos anteriores</div><div class="chips">${n25}</div>` : ""}
+            </div>
+          ` : `
+            <div class="lbl">Créditos novos (2026)</div>
+            ${n26Active ? `<div class="chips">${n26Active}</div>` : '<p class="note">Nenhum crédito em 2026 nos bolões listados.</p>'}
+
+            <div class="lbl">Créditos anteriores</div>
+            ${n25 ? `<div class="chips">${n25}</div>` : '<p class="note">Nenhum crédito anterior.</p>'}
+          `}
         </section>
 
         <section class="card">
@@ -1076,6 +1239,12 @@
 
       count($("tt"), p.t);
       $("copy-wpp").onclick = e => copyWhatsApp(p, e.currentTarget);
+      const ht = $("histToggle");
+      if (ht) ht.onclick = () => {
+        const old = $("histOld");
+        const show = old.classList.toggle("show");
+        ht.innerHTML = show ? "🔼 Ocultar histórico anterior" : "📂 Ver histórico anterior (créditos já usados)";
+      };
       $("v").oninput = () => sim(p);
       sim(p);
     }
