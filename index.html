@@ -764,18 +764,18 @@
   <script>
     /* ====== DADOS (85 pessoas — ordem alfabética) ====== */
     const D = [
-      ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
+      ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1782, status:"aguardando", obs:"pagou R$ 0,02 a mais mesmo usando os créditos"}],
       ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
       ["Alessandro Moreira Garcia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Alex de Souza Silva", 1, [], [["Abril/25", 75]]],
-      ["Alexandre Fukuda", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Alexandre Fukuda", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1, {label:"Dez/26", value:2073, status:"aguardando"}],
       ["Aliane Veloso Mendes Etho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1],
       ["Allan Borges Pontes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Alvaro Nogueira Lara", 1, [], [["Abril/25", 75]]],
-      ["Andre Luiz Gouveia", 1, [], [["Abril/25", 75]]],
+      ["Andre Luiz Gouveia", 1, [], [["Abril/25", 75]], undefined, {label:"Dez/26", value:75, status:"aguardando"}],
       ["Andre Luiz da Silva Campos", 2, [], [["Dez/25", 160]]],
       ["Bruno Gasparoni Labre de Lemos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Clenio Weuter e Silva", 2, [], [["Abril/25", 75]]],
       ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Danilo Esser Souza Silva", 2, [], [["Setembro (ant.)", 203], ["Abril/25", 75]]],
@@ -831,7 +831,7 @@
       ["Priscila Castro de Oliveira Gomes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Rafael Andrade Belloti", 0, [[0, 1, 122]], [["Dez/25", 160]]],
       ["Rafael Campos Carneiro Ururahy", 0, [[0, 1, 122], [3, 1, 473]], [["Dez/25", 160]], 1],
-      ["Raphel Embelicieri Junior", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2],
+      ["Raphel Embelicieri Junior", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1782, status:"aguardando"}],
       ["Reginaldo do Santos Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Reinaldo Narumi Shinmachi", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Set/25", 906], ["Dez/25", 160]], 2],
       ["Ricardo Macedo Vargas Goncalves", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Dez/25", 160]], 1, {label:"Dez/26", value:1086, status:"aguardando"}],
@@ -845,7 +845,7 @@
       ["Tassio Carvalho Soares de Souza", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Thiago Mendes", 2, [], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203]]],
       ["Tiago Augusto da Silva", 1, [], []],
-      ["Tiago Silveira D Orta", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Tiago Silveira D Orta", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Valter Ferreira Fantoni", 1, [], [["Abril/25", 75]]],
       ["Victor Aguiar B. Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Vilmar Guimaraes", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1222, status:"aguardando"}]
@@ -1134,6 +1134,7 @@
         ` : "");
 
       // card do bolão em que os créditos foram usados (ex.: Dez/26 · Aguardando sorteio)
+      const consumedObs = p.consumed && p.consumed.obs ? `<div class="chip" style="border-left:3px solid var(--bad);background:rgba(251,113,133,.08);grid-column:1/-1"><small style="color:var(--bad);font-weight:700">⚠️ ${esc(p.consumed.obs)}</small></div>` : "";
       const consumedCard = p.consumed ? `
         <div class="chip await" style="--c:${MC[6]}">
           <b>${brl(p.consumed.value)} · ⏳ Aguardando sorteio</b>
@@ -1158,7 +1159,7 @@
       // banner + botão "Ver histórico anterior" só para consumidos
       const consumedBanner = isConsumed ? `
         <div class="consumed-banner">
-          <span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.</span>
+          <span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.${p.consumed.obs ? ` ⚠️ <b>${esc(p.consumed.obs)}</b>` : ""}</span>
         </div>
       ` : "";
 
@@ -1204,7 +1205,8 @@
 
           ${isConsumed ? `
             <div class="lbl">Créditos usados no bolão de ${esc(p.consumed.label)}</div>
-            ${consumedCard ? `<div class="chips">${consumedCard}</div>` : '<p class="note">—</p>'}
+            ${consumedCard ? `<div class="chips">${consumedCard}${consumedObs}</div>` : '<p class="note">—</p>'}
+            ${!consumedCard && consumedObs ? `<div class="chips">${consumedObs}</div>` : ""}
 
             ${historyToggle}
             <div class="history-old" id="histOld">
