@@ -796,6 +796,7 @@
       ["Franpauli Basileu Bandeira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
       ["Giann Frabizzio Sell Rossi", 2, [], []],
       ["Graziela Gomes Pereira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Guilherme Aurélio Fassina", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
       ["Guilherme de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Gustavo Pagliari Flores", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Hanniel Fernando", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
@@ -825,7 +826,7 @@
       ["Natassja Voronkoff", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 2, 946]], [["Setembro (ant.)", 203], ["Abril/25", 75], ["Dez/25", 160]], 1],
       ["Nilson Aparecido Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
       ["Nilton da Silva Mesquita", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Pablo Cruz da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Pablo Cruz da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Pedro Araujo Chaves Junior", 2, [], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44]]],
       ["Pedro Augusto da Camara de Oliveira", 2, [], [["Outubro (ant.)", 44]]],
       ["Priscila Castro de Oliveira Gomes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
@@ -994,15 +995,21 @@
         `📌 Status: ${ST[p.s]}`
       ];
       if (p.consumed) {
-        lines.push(`✅ *Créditos usados no bolão de ${p.consumed.label}*`);
-        lines.push(`💰 Valor consumido: ${brl(p.consumed.value)} — ⏳ Aguardando sorteio`);
+        if (p.consumed.value > 0) {
+          lines.push(`✅ *Créditos usados no bolão de ${p.consumed.label}*`);
+          lines.push(`💰 Valor consumido: ${brl(p.consumed.value)} — ⏳ Aguardando sorteio`);
+        } else {
+          lines.push(`🎟️ *Participante do bolão de ${p.consumed.label}* — ⏳ Aguardando sorteio (sem crédito a abater)`);
+        }
         lines.push(`💰 *Total disponível:* R$ 0,00`);
-        lines.push("", "📅 *Histórico (créditos já consumidos):*");
-        p.a.forEach(([m, c, v]) => lines.push(`• ${MS[m]} (${c}c): ${brl(v)}`));
-        if (p.nv) lines.push(`• Novembro (${p.nv}c): ✓ Processado · 0 retorno`);
-        if (p.b.length) {
-          lines.push("", "⏪ *Créditos anteriores:*");
-          p.b.forEach(([l, v]) => lines.push(`• ${l}: ${brl(v)}`));
+        if (p.a.length || p.nv || p.b.length) {
+          lines.push("", "📅 *Histórico (créditos já consumidos):*");
+          p.a.forEach(([m, c, v]) => lines.push(`• ${MS[m]} (${c}c): ${brl(v)}`));
+          if (p.nv) lines.push(`• Novembro (${p.nv}c): ✓ Processado · 0 retorno`);
+          if (p.b.length) {
+            lines.push("", "⏪ *Créditos anteriores:*");
+            p.b.forEach(([l, v]) => lines.push(`• ${l}: ${brl(v)}`));
+          }
         }
       } else {
         lines.push(`💰 *Total disponível:* ${brl(p.t)} (2026: ${brl(p.t26)} | Anteriores: ${brl(p.t25)})`);
@@ -1058,7 +1065,7 @@
         <li data-i="${p.i}" class="${p.i === selectedId ? "selected" : ""}">
           <div class="person-info">
             <span class="avatar-sm">${esc(p.ini)}</span>
-            <span class="person-name" title="${esc(p.n)}">${highlight(p.n, q)}${p.consumed ? ' <span class="used-tag-name" style="margin-left:4px">✅ ' + esc(p.consumed.label) + '</span>' : ""}</span>
+            <span class="person-name" title="${esc(p.n)}">${highlight(p.n, q)}${p.consumed ? ' <span class="used-tag-name" style="margin-left:4px">' + (p.consumed.value > 0 ? '✅ ' : '🎟️ ') + esc(p.consumed.label) + '</span>' : ""}</span>
           </div>
           <span class="person-val">${fmtShort(p.t)}</span>
         </li>
@@ -1071,8 +1078,8 @@
       renderSidebar();
       const ativos = D.filter(p => p.s === 0).length;
       const emNov = D.filter(p => p.nv).length;
-      const consumidos = D.filter(p => p.consumed);
-      const totalConsumido = consumidos.reduce((s, p) => s + p.consumed.value, 0);
+      const noBolao = D.filter(p => p.consumed);
+      const totalConsumido = noBolao.reduce((s, p) => s + p.consumed.value, 0);
       const totalGeral = D.reduce((s, p) => s + p.t, 0);
 
       $("res").innerHTML = `
@@ -1099,9 +1106,9 @@
           <p class="note" style="margin-top:16px">
             ${emNov} participantes no bolão de Novembro — <b>processado com 0 retorno de crédito</b>.
           </p>
-          ${consumidos.length ? `
+          ${noBolao.length ? `
             <p class="note" style="margin-top:8px">
-              ✅ <b>${consumidos.length} participantes</b> com créditos usados no bolão de ${esc(consumidos[0].consumed.label)} — total <b>${brl(totalConsumido)}</b> aguardando sorteio.
+              🎟️ <b>${noBolao.length} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} — <b>${brl(totalConsumido)}</b> em créditos usados · aguardando sorteio.
             </p>
           ` : ""}
         </section>
@@ -1135,12 +1142,17 @@
 
       // card do bolão em que os créditos foram usados (ex.: Dez/26 · Aguardando sorteio)
       const consumedObs = p.consumed && p.consumed.obs ? `<div class="chip" style="border-left:3px solid var(--bad);background:rgba(251,113,133,.08);grid-column:1/-1"><small style="color:var(--bad);font-weight:700">⚠️ ${esc(p.consumed.obs)}</small></div>` : "";
-      const consumedCard = p.consumed ? `
+      const consumedCard = p.consumed ? (p.consumed.value > 0 ? `
         <div class="chip await" style="--c:${MC[6]}">
           <b>${brl(p.consumed.value)} · ⏳ Aguardando sorteio</b>
           <small><i class="dt"></i>${esc(p.consumed.label)} · créditos usados</small>
         </div>
-      ` : "";
+      ` : `
+        <div class="chip await" style="--c:${MC[6]}">
+          <b>⏳ Aguardando sorteio</b>
+          <small><i class="dt"></i>${esc(p.consumed.label)} · participante (sem crédito a abater)</small>
+        </div>
+      `) : "";
 
       const n25 = p.b
         .map(([l, v]) => `
@@ -1159,7 +1171,9 @@
       // banner + botão "Ver histórico anterior" só para consumidos
       const consumedBanner = isConsumed ? `
         <div class="consumed-banner">
-          <span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.${p.consumed.obs ? ` ⚠️ <b>${esc(p.consumed.obs)}</b>` : ""}</span>
+          ${p.consumed.value > 0
+            ? `<span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.${p.consumed.obs ? ` ⚠️ <b>${esc(p.consumed.obs)}</b>` : ""}</span>`
+            : `<span>🎟️ <b>Participante do bolão de ${esc(p.consumed.label)}</b> — sem crédito a abater. Aguardando sorteio.</span>`}
         </div>
       ` : "";
 
@@ -1176,7 +1190,7 @@
               <div class="avatar-lg">${esc(p.ini)}</div>
               <div>
                 <span class="badge ${SC[p.s]}">${ST[p.s]}</span>
-                <h2>${esc(p.n)}${isConsumed ? '<span class="used-tag-name">✅ créditos usados no bolão de ' + esc(p.consumed.label) + '</span>' : ""}</h2>
+                <h2>${esc(p.n)}${isConsumed ? '<span class="used-tag-name">' + (p.consumed.value > 0 ? '✅ créditos usados no bolão de ' + esc(p.consumed.label) : '🎟️ no bolão de ' + esc(p.consumed.label)) + '</span>' : ""}</h2>
               </div>
             </div>
             <button type="button" class="wpp-btn" id="copy-wpp" title="Copiar extrato formatado para WhatsApp">
@@ -1190,7 +1204,7 @@
           <div class="balance-box">
             <div class="lbl" style="margin-bottom:2px">Total disponível para abatimento</div>
             <div class="total" id="tt"></div>
-            ${isConsumed ? '<p class="note" style="margin:-6px 0 12px">⏳ Créditos já usados no bolão de ' + esc(p.consumed.label) + ' — aguardando sorteio.</p>' : (p.nv ? '<p class="note" style="margin:-6px 0 12px">ℹ️ Novembro processado: bolão sem retorno de crédito (0). Valor não altera o saldo.</p>' : "")}
+            ${isConsumed ? (p.consumed.value > 0 ? '<p class="note" style="margin:-6px 0 12px">⏳ Créditos já usados no bolão de ' + esc(p.consumed.label) + ' — aguardando sorteio.</p>' : '<p class="note" style="margin:-6px 0 12px">🎟️ Participa do bolão de ' + esc(p.consumed.label) + ' — aguardando sorteio. Sem créditos a abater.</p>') : (p.nv ? '<p class="note" style="margin:-6px 0 12px">ℹ️ Novembro processado: bolão sem retorno de crédito (0). Valor não altera o saldo.</p>' : "")}
             ${!isConsumed && p.t ? `
               <div class="bar">
                 <i style="width:${p.t26 / p.t * 100}%;background:var(--pri)"></i>
@@ -1200,11 +1214,11 @@
                 <span><b style="color:var(--pri)">●</b> 2026: ${brl(p.t26)}</span>
                 <span><b style="color:var(--pri-2)">●</b> Anteriores: ${brl(p.t25)}</span>
               </div>
-            ` : (isConsumed ? '<p class="note" style="margin:0">Saldo disponível: <b>R$ 0,00</b>.</p>' : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>')}
+            ` : (isConsumed ? (p.consumed.value > 0 ? '<p class="note" style="margin:0">Saldo disponível: <b>R$ 0,00</b>.</p>' : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>') : '<p class="note" style="margin:0">Sem créditos disponíveis no momento.</p>')}
           </div>
 
           ${isConsumed ? `
-            <div class="lbl">Créditos usados no bolão de ${esc(p.consumed.label)}</div>
+            <div class="lbl">${p.consumed.value > 0 ? 'Créditos usados no bolão de ' + esc(p.consumed.label) : 'Participação no bolão de ' + esc(p.consumed.label)}</div>
             ${consumedCard ? `<div class="chips">${consumedCard}${consumedObs}</div>` : '<p class="note">—</p>'}
             ${!consumedCard && consumedObs ? `<div class="chips">${consumedObs}</div>` : ""}
 
