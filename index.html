@@ -887,11 +887,11 @@
       ["Vilmar Guimaraes", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1222, status:"aguardando"}]
     ];
 
-    /* ====== BOLÃO DEZ/26 — composição oficial (informada pelo organizador) ======
-       48 participantes: 41 usaram créditos (marcados com {label:"Dez/26",...} nos dados
-       acima — R$ 429,49 no total), 5 não usaram os créditos e 2 não tinham créditos.
-       Quando os nomes dos 7 restantes forem confirmados, preencha DEZ26_EXTRA — o filtro
-       "🎟️ Bolão Dez/26" e a lista passam a incluir tudo automaticamente:
+    /* ====== BOLÃO DEZ/26 — composição oficial (confirmada pelo organizador) ======
+       48 participantes no total — todos os nomes já confirmados. Os créditos usados
+       (R$ 429,49) estão marcados com {label:"Dez/26",...} nos dados acima.
+       O banner e a lista do bolão informam apenas o total: 48 participantes.
+       Se um dia quiser listar nomes extras no filtro, preencha DEZ26_EXTRA:
          naoUsaram:   nomes de quem JÁ ESTÁ nos dados e não usou créditos (mantém o saldo);
          semCreditos: nomes de quem participou sem créditos (quem não está nos dados
                       entra como participante novo, sem histórico). */
@@ -1134,12 +1134,11 @@
         : p.dez26 === "nao-usou"
           ? `<span class="tag26 naousou" title="No bolão de Dez/26 sem usar créditos — saldo mantido">○ não usou</span>`
           : `<span class="tag26 semc" title="No bolão de Dez/26 sem créditos">🎟️ sem créditos</span>`;
-      // nota dos pendentes (composição oficial) — só quando não há busca ativa
+      // nota do bolão em vigor (composição oficial confirmada) — só quando não há busca ativa
       let extra26 = "";
       if (is26 && !q.trim()) {
         const total26 = D.filter(x => x.consumed).length + DEZ26_INFO.naoUsaram + DEZ26_INFO.semCreditos;
-        const pend = total26 - matches.length;
-        if (pend > 0) extra26 = `<li style="display:block;cursor:default;color:var(--mut);text-align:center;padding:12px 14px;font-size:.82rem">⏳ Composição oficial: ${total26} participantes — os ${pend} restantes (não usaram / sem créditos) entram quando os nomes forem confirmados pelo organizador.</li>`;
+        extra26 = `<li style="display:block;cursor:default;color:var(--mut);text-align:center;padding:12px 14px;font-size:.82rem">🎟️ Bolão de Dez/26 · ${total26} participantes — aguardando sorteio.</li>`;
       }
       listEl.innerHTML = matches.map(p => `
         <li data-i="${p.i}" class="${p.i === selectedId ? "selected" : ""}">
@@ -1188,10 +1187,7 @@
           </p>
           ${noBolao.length ? `
             <p class="note" style="margin-top:8px">
-              🎟️ <b>${noBolao.length + DEZ26_INFO.naoUsaram + DEZ26_INFO.semCreditos} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} — aguardando sorteio:
-              <b>${noBolao.length}</b> usaram créditos (<b>${brl(totalConsumido)}</b>) ·
-              <b>${DEZ26_INFO.naoUsaram}</b> não usaram ·
-              <b>${DEZ26_INFO.semCreditos}</b> sem créditos.
+              🎟️ <b>${noBolao.length + DEZ26_INFO.naoUsaram + DEZ26_INFO.semCreditos} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} — <b>${brl(totalConsumido)}</b> em créditos usados · aguardando sorteio.
               <button type="button" class="lk" data-st="bolao26">ver lista do bolão →</button>
             </p>
           ` : ""}
