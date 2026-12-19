@@ -1,21 +1,18 @@
 <!DOCTYPE html>
 <!--
-  CRÉDITOS DO BOLÃO — VARIANTE EXPERIMENTAL "LIQUID GLASS DIAL"
+  CRÉDITOS DO BOLÃO — SITE PRINCIPAL (design "Liquid Glass" com dial de temas)
   Arquivo único: HTML + CSS + JavaScript, sem servidor e sem bibliotecas externas.
   Ajusta-se automaticamente a celulares, tablets e desktops.
 
-  ⚠️ Esta é uma versão de TESTE para avaliar a transição de temas. Base idêntica ao
-  creditos-bolao.html (patch Dez/26 aplicado — 41 participantes com créditos usados).
-  Diferenças em relação ao site principal:
-    1. Os 3 botões de tema foram substituídos por um SLIDER contínuo: enquanto a pessoa
-       arrasta, todas as cores do site interpolam em tempo real (efeito "líquido");
-       ao soltar, o valor encaixa magneticamente na parada mais próxima.
-    2. 4 paradas: Claro → 💧 Liquid Glass → Intermediário → Escuro.
-    3. Tema novo "Liquid Glass": cards translúcidos com blur + saturação, brilho
-       especular na borda e aurora animada ao fundo (a intensidade do vidro acompanha
-       a proximidade da parada — nas outras paradas o site fica como sempre foi).
-    4. Também funciona: roda do mouse sobre o dial e setas do teclado (acessível).
-    5. Persistência própria em localStorage "bolao-lg-theme" (não interfere no site principal).
+  Dial de temas (topo da página): enquanto a pessoa arrasta, todas as cores do site
+  interpolam em tempo real (efeito "líquido"); ao soltar, o valor encaixa
+  magneticamente na parada mais próxima.
+    1. 4 paradas: Claro → 💧 Liquid Glass → Intermediário → Escuro.
+    2. Tema "Liquid Glass": cards translúcidos com blur + saturação, brilho especular
+       na borda e aurora animada ao fundo (a intensidade do vidro acompanha a
+       proximidade da parada — nas outras paradas o site fica como sempre foi).
+    3. Também funciona: roda do mouse sobre o dial e setas do teclado (acessível).
+    4. Persistência do tema em localStorage "bolao-lg-theme".
 
   COMO ATUALIZAR OS DADOS
   1. Todos os dados estão na constante D, no início do script (procure por "const D = [").
@@ -35,7 +32,8 @@
   3. Valores sempre em CENTAVOS inteiros (R$ 4,73 = 473) para evitar erro de arredondamento.
   4. Não existe campo "total": o script soma créditos de 2026 + anteriores.
   5. A coluna Julho da planilha geral foi ignorada de propósito (não conta no saldo).
-  6. Conferência: 86 pessoas, total geral R$ 736,43.
+  6. Conferência: 90 pessoas nos dados (62 no bolão Dez/26), total geral R$ 736,43
+     = R$ 520,65 usados no bolão de Dez/26 + R$ 215,78 disponíveis.
   7. Manter a lista em ordem alfabética.
   8. Para um mês novo: acrescente o nome em MS e uma cor em MC, e use a nova posição.
 -->
@@ -167,7 +165,7 @@
     }
     .hero p { margin: 0; opacity: 0.92; font-size: 0.98rem; }
 
-    /* ====== DIAL DE TEMA "LIQUID GLASS" (experimental) ======
+    /* ====== DIAL DE TEMA "LIQUID GLASS" ======
        Slider contínuo: 0 Claro · 100 Liquid Glass · 200 Intermediário · 300 Escuro.
        As cores interpolam em tempo real enquanto se arrasta (engine JS no fim do arquivo);
        ao soltar, o valor encaixa na parada mais próxima. */
@@ -249,15 +247,6 @@
       backdrop-filter: blur(5px) saturate(1.8);
     }
     #dial::-moz-range-track { background: transparent; }
-    .exp-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      padding: 6px 13px; border-radius: 99px;
-      font-size: 0.78rem; font-weight: 600;
-    }
-
     /* Etiquetas do filtro "Bolão Dez/26" na lista lateral */
     .tag26 { font-size: 0.72rem; font-weight: 700; color: var(--mut); white-space: nowrap; }
     .tag26.usou { color: var(--ok); }
@@ -717,7 +706,7 @@
 
     /* ====== IMPRESSÃO ====== */
     @media print {
-      .hero, .sidebar, .footer, .mobile-toggle, .wpp-btn, .filters, .sort-row, .q, #aurora, .theme-dial, .exp-chip { display: none !important; }
+      .hero, .sidebar, .footer, .mobile-toggle, .wpp-btn, .filters, .sort-row, .q, #aurora, .theme-dial { display: none !important; }
       .layout { display: block; margin: 0; padding: 0; }
       .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
       body { background: #fff; }
@@ -737,7 +726,6 @@
           </div>
           <span class="dial-name" id="dialName">Claro</span>
         </div>
-        <span class="exp-chip">🧪 experimental</span>
       </div>
       <div class="hero-title">
         <h1><span>🎟️</span> Créditos do Bolão</h1>
@@ -751,7 +739,7 @@
       <section class="card">
         <label for="q" class="lbl">
           <span>Participante</span>
-          <span id="count-badge" style="color: var(--pri)">86 nomes</span>
+          <span id="count-badge" style="color: var(--pri)">90 nomes</span>
         </label>
         <div class="sb">
           <span class="sb-icon">🔍</span>
@@ -793,18 +781,18 @@
 
   <footer class="footer">
     Créditos do Bolão · arquivo único HTML/CSS/JS · funciona offline e em GitHub Pages.
-    <br>🧪 Variante experimental — dial de tema "Liquid Glass" para avaliação.
+    <br>Dial de temas: Claro · Liquid Glass · Intermediário · Escuro (arraste no topo da página).
   </footer>
 
   <script>
-    /* ====== DADOS (86 pessoas — ordem alfabética) ====== */
+    /* ====== DADOS (90 pessoas — ordem alfabética) ====== */
     const D = [
       ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1782, status:"aguardando", obs:"pagou R$ 0,02 a mais mesmo usando os créditos"}],
       ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
       ["Alessandro Moreira Garcia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Alex de Souza Silva", 1, [], [["Abril/25", 75]]],
       ["Alexandre Fukuda", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1, {label:"Dez/26", value:2073, status:"aguardando"}],
-      ["Aliane Veloso Mendes Etho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1],
+      ["Aliane Veloso Mendes Etho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1, {label:"Dez/26", value:919, status:"aguardando", obs:"Cota paga por Eduardo Etho"}],
       ["Allan Borges Pontes", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Alvaro Nogueira Lara", 1, [], [["Abril/25", 75]]],
       ["Andre Luiz da Silva Campos", 2, [], [["Dez/25", 160]]],
@@ -813,6 +801,7 @@
       ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Clenio Weuter e Silva", 2, [], [["Abril/25", 75]]],
       ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Daniel Nasario dos Santos", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
       ["Danilo Esser Souza Silva", 2, [], [["Setembro (ant.)", 203], ["Abril/25", 75]]],
       ["Davi Moreira de Freitas", 0, [[2, 2, 153]], [["Set/25", 906], ["Dez/25", 160]]],
       ["Debora Martins Medeiros", 1, [], [["Abril/25", 75]]],
@@ -822,28 +811,29 @@
       ["Elisnaldo Santiago Prazer", 0, [], [], 1],
       ["Euclides S Pereira Jr.", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Agosto (ant.)", 239], ["Dez/25", 160]], 1],
       ["Euridice Aparecida de Oliveira Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Abril/25", 75], ["Set/25", 906]], 1, {label:"Dez/26", value:1792, status:"aguardando"}],
-      ["Fabia Brito Quaglia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Fabio Brito Quaglia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Fabiano de Almeida", 0, [[0, 1, 122], [1, 1, 88], [3, 1, 473]], [["Dez/25", 160]], 2],
+      ["Fernando Soffa Chaves", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
       ["Flavio Antonio Moreira da Cruz", 0, [[0, 1, 122], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 1],
       ["Flavio CostaCurta Junior", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Flavio Ferreira Almeida", 2, [], [["Dez/25", 160]]],
       ["Francisco Santana Neto", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Franpauli Basileu Bandeira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Franpauli Basileu Bandeira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1, {label:"Dez/26", value:1952, status:"aguardando"}],
       ["Giann Frabizzio Sell Rossi", 2, [], []],
-      ["Graziela Gomes Pereira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Graziela Gomes Pereira", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Guilherme Aurélio Fassina", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
-      ["Guilherme de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Guilherme de Alencar", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Gustavo Pagliari Flores", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Hanniel Fernando", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Jefferson Raimundo dos Santos", 1, [], [["Dez/25", 160]]],
       ["João Adolfo Silva Machado", 0, [[2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:761, status:"aguardando"}],
-      ["João Luiz da Silva Cruz", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:1048, status:"aguardando"}],
+      ["João Luiz da Silva Cruz", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Jonathan Queiroz Marfil", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1048, status:"aguardando"}],
       ["Jorge Washiya", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Set/25", 906], ["Dez/25", 160]], 1],
       ["Julio Cesar Alves Esquerdo", 0, [[0, 1, 122], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Juvanio R da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Leandro Diullas Sperandio", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Leandro Nery Nacimento", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Leandro Nery Nacimento", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Leonardo Eldi Akaji", 0, [[0, 1, 122], [3, 1, 473]], [["Dez/25", 160]]],
       ["Leonardo Mayer Delfiaco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Leonildo R Sousa", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:1170, status:"aguardando"}],
@@ -851,15 +841,17 @@
       ["Luis Carlos Colicchio Raymundo", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Luiz Clovis de Carvalho", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1, {label:"Dez/26", value:2199, status:"aguardando"}],
       ["Manoel Souza Lisboa", 1, [], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44]]],
-      ["Marcel Henrique Trabuco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Marcel Henrique Trabuco", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Marcelo Bispo da Silva", 0, [[0, 2, 244], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 2, 104]], [], 1],
+      ["Marcelo Mantovani", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando", obs:"Participa com 2 cotas"}],
       ["Marcio Manoel Oliveira Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 2, {label:"Dez/26", value:919, status:"aguardando"}],
       ["Marcus Vinicius Ribeiro Jacobina", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Maria Alves de Lima Torres", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
       ["Mario Alburqueq ue Junior", 1, [], [["Abril/25", 75]]],
+      ["Mayna Ferreira dos Santos Rodirigues Rocha", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
       ["Michel Anderson Friedrich Passos", 2, [], [["Setembro (ant.)", 203]]],
       ["Natassja Voronkoff", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 2, 946]], [["Setembro (ant.)", 203], ["Abril/25", 75], ["Dez/25", 160]], 1],
-      ["Nilson Aparecido Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1],
+      ["Nilson Aparecido Borges", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203], ["Outubro (ant.)", 44], ["Abril/25", 75], ["Set/25", 906], ["Dez/25", 160]], 1, {label:"Dez/26", value:2438, status:"aguardando"}],
       ["Nilton da Silva Mesquita", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Pablo Cruz da Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Pedro Araujo Chaves Junior", 2, [], [["Setembro (ant.)", 203], ["Outubro (ant.)", 44]]],
@@ -877,7 +869,7 @@
       ["Rosimeire Hirako", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Sergio Borges Marques", 1, [], [["Set/25", 906]]],
       ["Sormane Silva", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Tania Almeida da Costa", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
+      ["Tania Almeida da Costa", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando", obs:"Cota paga por Nilton Mesquita"}],
       ["Tassio Carvalho Soares de Souza", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Thiago Mendes", 2, [], [["Agosto (ant.)", 239], ["Setembro (ant.)", 203]]],
       ["Tiago Augusto da Silva", 1, [], []],
@@ -887,16 +879,34 @@
       ["Vilmar Guimaraes", 0, [[0, 2, 244], [1, 1, 88], [2, 2, 153], [3, 1, 473], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1222, status:"aguardando"}]
     ];
 
-    /* ====== BOLÃO DEZ/26 — composição oficial (confirmada pelo organizador) ======
-       48 participantes no total — todos os nomes já confirmados. Os créditos usados
-       (R$ 429,49) estão marcados com {label:"Dez/26",...} nos dados acima.
-       O banner e a lista do bolão informam apenas o total: 48 participantes.
-       Se um dia quiser listar nomes extras no filtro, preencha DEZ26_EXTRA:
+    /* ====== BOLÃO DEZ/26 — composição oficial (lista de controle do organizador) ======
+       62 participantes: 47 usaram créditos (consumed nos dados — R$ 520,65 no total),
+       9 estão no bolão mas NÃO usaram os créditos (saldo mantido; inclui Andre Luiz
+       da Silva Campos, que tem crédito de Dez/25 mas não usou) e 6 participam sem
+       créditos a abater (5 deles estão nos dados com consumed value 0; Elisnaldo
+       Santiago Prazer é marcado no DEZ26_EXTRA abaixo).
+       Os totais do banner e da lista saem dos próprios dados:
+       total26 = participantes com consumed OU com marca dez26.
+       DEZ26_EXTRA marca quem não usou / não tem créditos:
          naoUsaram:   nomes de quem JÁ ESTÁ nos dados e não usou créditos (mantém o saldo);
          semCreditos: nomes de quem participou sem créditos (quem não está nos dados
                       entra como participante novo, sem histórico). */
-    const DEZ26_INFO = { naoUsaram: 5, semCreditos: 2 };
-    const DEZ26_EXTRA = { naoUsaram: [], semCreditos: [] };
+    const DEZ26_EXTRA = {
+      naoUsaram: [
+        "Julio Cesar Alves Esquerdo",
+        "Jorge Washiya",
+        "Victor Aguiar B. Santos",
+        "João Luiz da Silva Cruz",
+        "Reinaldo Narumi Shinmachi",
+        "Rafael Campos Carneiro Ururahy",
+        "Marcelo Bispo da Silva",
+        "Flavio Antonio Moreira da Cruz",
+        "Andre Luiz da Silva Campos"
+      ],
+      semCreditos: [
+        "Elisnaldo Santiago Prazer"
+      ]
+    };
 
     const MS = ["Maio", "Junho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     const MC = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4", "#f43f5e"];
@@ -1137,7 +1147,7 @@
       // nota do bolão em vigor (composição oficial confirmada) — só quando não há busca ativa
       let extra26 = "";
       if (is26 && !q.trim()) {
-        const total26 = D.filter(x => x.consumed).length + DEZ26_INFO.naoUsaram + DEZ26_INFO.semCreditos;
+        const total26 = D.filter(x => x.consumed || x.dez26).length;
         extra26 = `<li style="display:block;cursor:default;color:var(--mut);text-align:center;padding:12px 14px;font-size:.82rem">🎟️ Bolão de Dez/26 · ${total26} participantes — aguardando sorteio.</li>`;
       }
       listEl.innerHTML = matches.map(p => `
@@ -1159,6 +1169,7 @@
       const emNov = D.filter(p => p.nv).length;
       const noBolao = D.filter(p => p.consumed);
       const totalConsumido = noBolao.reduce((s, p) => s + p.consumed.value, 0);
+      const total26 = D.filter(p => p.consumed || p.dez26).length;
       const totalGeral = D.reduce((s, p) => s + p.t, 0);
 
       $("res").innerHTML = `
@@ -1187,7 +1198,7 @@
           </p>
           ${noBolao.length ? `
             <p class="note" style="margin-top:8px">
-              🎟️ <b>${noBolao.length + DEZ26_INFO.naoUsaram + DEZ26_INFO.semCreditos} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} — <b>${brl(totalConsumido)}</b> em créditos usados · aguardando sorteio.
+              🎟️ <b>${total26} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} — <b>${brl(totalConsumido)}</b> em créditos usados · aguardando sorteio.
               <button type="button" class="lk" data-st="bolao26">ver lista do bolão →</button>
             </p>
           ` : ""}
