@@ -32,8 +32,8 @@
   3. Valores sempre em CENTAVOS inteiros (R$ 4,73 = 473) para evitar erro de arredondamento.
   4. Não existe campo "total": o script soma créditos de 2026 + anteriores.
   5. A coluna Julho da planilha geral foi ignorada de propósito (não conta no saldo).
-  6. Conferência: 90 pessoas nos dados (62 no bolão Dez/26), total geral R$ 736,43
-     = R$ 520,65 usados no bolão de Dez/26 + R$ 215,78 disponíveis.
+  6. Conferência: 91 pessoas nos dados (65 no bolão Dez/26 — 68 cotas), total geral R$ 736,43
+     = R$ 530,36 usados no bolão de Dez/26 + R$ 206,07 disponíveis.
   7. Manter a lista em ordem alfabética.
   8. Para um mês novo: acrescente o nome em MS e uma cor em MC, e use a nova posição.
 -->
@@ -739,7 +739,7 @@
       <section class="card">
         <label for="q" class="lbl">
           <span>Participante</span>
-          <span id="count-badge" style="color: var(--pri)">90 nomes</span>
+          <span id="count-badge" style="color: var(--pri)">91 nomes</span>
         </label>
         <div class="sb">
           <span class="sb-icon">🔍</span>
@@ -801,7 +801,7 @@
       ["Cesar Adriano N Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Clenio Weuter e Silva", 2, [], [["Abril/25", 75]]],
       ["Cleyton Coradi de Freitas", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], undefined, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Daniel Nasario dos Santos", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
+      ["Daniel Nasario dos Santos", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando", obs:"Pago 1 cota dia 18 e a 2 cota dia 20"}],
       ["Danilo Esser Souza Silva", 2, [], [["Setembro (ant.)", 203], ["Abril/25", 75]]],
       ["Davi Moreira de Freitas", 0, [[2, 2, 153]], [["Set/25", 906], ["Dez/25", 160]]],
       ["Debora Martins Medeiros", 1, [], [["Abril/25", 75]]],
@@ -846,7 +846,7 @@
       ["Marcelo Mantovani", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando", obs:"Participa com 2 cotas"}],
       ["Marcio Manoel Oliveira Santos", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473]], [["Dez/25", 160]], 2, {label:"Dez/26", value:919, status:"aguardando"}],
       ["Marcus Vinicius Ribeiro Jacobina", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
-      ["Maria Alves de Lima Torres", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1],
+      ["Maria Alves de Lima Torres", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
       ["Mario Alburqueq ue Junior", 1, [], [["Abril/25", 75]]],
       ["Mayna Ferreira dos Santos Rodirigues Rocha", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
       ["Michel Anderson Friedrich Passos", 2, [], [["Setembro (ant.)", 203]]],
@@ -880,13 +880,16 @@
     ];
 
     /* ====== BOLÃO DEZ/26 — composição oficial (lista de controle do organizador) ======
-       62 participantes: 47 usaram créditos (consumed nos dados — R$ 520,65 no total),
-       9 estão no bolão mas NÃO usaram os créditos (saldo mantido; inclui Andre Luiz
-       da Silva Campos, que tem crédito de Dez/25 mas não usou) e 6 participam sem
-       créditos a abater (5 deles estão nos dados com consumed value 0; Elisnaldo
-       Santiago Prazer é marcado no DEZ26_EXTRA abaixo).
+       65 participantes · 68 cotas:
+       - 48 usaram créditos (consumed nos dados — R$ 530,36 no total; 1 cota cada);
+       - 10 estão no bolão mas NÃO usaram os créditos (saldo mantido; inclui Andre Luiz
+         da Silva Campos, que tem crédito de Dez/25 mas não usou);
+       - 7 participam sem créditos a abater (6 deles estão nos dados com consumed value 0;
+         Diogo Morgado Paz Teixeira entra como participante novo no DEZ26_EXTRA abaixo).
+       Daniel Nasario dos Santos, Marcelo Mantovani e Diogo Morgado Paz Teixeira participam
+       com 2 cotas (mapa DEZ26_COTAS); os demais, com 1 cota.
        Os totais do banner e da lista saem dos próprios dados:
-       total26 = participantes com consumed OU com marca dez26.
+       total26 = participantes com consumed OU com marca dez26 (B26/COTAS26 no script).
        DEZ26_EXTRA marca quem não usou / não tem créditos:
          naoUsaram:   nomes de quem JÁ ESTÁ nos dados e não usou créditos (mantém o saldo);
          semCreditos: nomes de quem participou sem créditos (quem não está nos dados
@@ -901,11 +904,20 @@
         "Rafael Campos Carneiro Ururahy",
         "Marcelo Bispo da Silva",
         "Flavio Antonio Moreira da Cruz",
-        "Andre Luiz da Silva Campos"
+        "Andre Luiz da Silva Campos",
+        "Natassja Voronkoff"
       ],
       semCreditos: [
-        "Elisnaldo Santiago Prazer"
+        "Elisnaldo Santiago Prazer",
+        "Diogo Morgado Paz Teixeira"
       ]
+    };
+
+    /* quantidade de cotas de cada participante no bolão Dez/26 (padrão: 1 cota) */
+    const DEZ26_COTAS = {
+      "Daniel Nasario dos Santos": 2,
+      "Marcelo Mantovani": 2,
+      "Diogo Morgado Paz Teixeira": 2
     };
 
     const MS = ["Maio", "Junho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -965,6 +977,12 @@
       const p = D.find(x => x.n === nome);
       if (p && !p.consumed) p.dez26 = "sem-creditos";
     });
+
+    /* cotas por participante no bolão (1 por padrão) + totais do bolão Dez/26 */
+    const cot26 = p => (p.consumed && p.consumed.cotas) || DEZ26_COTAS[p.n] || 1;
+    const cs26 = n => `${n} cota${n > 1 ? "s" : ""}`;
+    const B26 = D.filter(p => p.consumed || p.dez26);
+    const COTAS26 = B26.reduce((s, p) => s + cot26(p), 0);
 
     const toks = q => nm(q).split(/\s+/).filter(Boolean);
 
@@ -1070,11 +1088,12 @@
         `📌 Status: ${ST[p.s]}`
       ];
       if (p.consumed) {
+        const cs = cs26(cot26(p));
         if (p.consumed.value > 0) {
-          lines.push(`✅ *Créditos usados no bolão de ${p.consumed.label}*`);
+          lines.push(`✅ *Créditos usados no bolão de ${p.consumed.label}* (${cs})`);
           lines.push(`💰 Valor consumido: ${brl(p.consumed.value)} — ⏳ Aguardando sorteio`);
         } else {
-          lines.push(`🎟️ *Participante do bolão de ${p.consumed.label}* — ⏳ Aguardando sorteio (sem crédito a abater)`);
+          lines.push(`🎟️ *Participante do bolão de ${p.consumed.label}* (${cs}) — ⏳ Aguardando sorteio (sem crédito a abater)`);
         }
         lines.push(`💰 *Total disponível:* R$ 0,00`);
         if (p.a.length || p.nv || p.b.length) {
@@ -1087,6 +1106,8 @@
           }
         }
       } else {
+        if (p.dez26 === "nao-usou") lines.push(`○ *Participante do bolão de Dez/26* (${cs26(cot26(p))}) — créditos não usados, saldo mantido · ⏳ Aguardando sorteio`);
+        if (p.dez26 === "sem-creditos") lines.push(`🎟️ *Participante do bolão de Dez/26* (${cs26(cot26(p))}) — sem crédito a abater · ⏳ Aguardando sorteio`);
         lines.push(`💰 *Total disponível:* ${brl(p.t)} (2026: ${brl(p.t26)} | Anteriores: ${brl(p.t25)})`);
         if (p.a.length || p.nv) {
           lines.push("", "📅 *Créditos novos (2026):*");
@@ -1137,18 +1158,20 @@
       }
 
       const is26 = activeFilter === "bolao26";
-      const tag26 = p => p.consumed
-        ? (p.consumed.value > 0
-          ? `<span class="tag26 usou" title="Usou ${brl(p.consumed.value)} em créditos no bolão de ${esc(p.consumed.label)}">✅ usou · ${fmtShort(p.consumed.value)}</span>`
-          : `<span class="tag26 semc" title="Participa do bolão de ${esc(p.consumed.label)} sem créditos a abater">🎟️ sem créditos</span>`)
-        : p.dez26 === "nao-usou"
-          ? `<span class="tag26 naousou" title="No bolão de Dez/26 sem usar créditos — saldo mantido">○ não usou</span>`
-          : `<span class="tag26 semc" title="No bolão de Dez/26 sem créditos">🎟️ sem créditos</span>`;
+      const tag26 = p => {
+        const cs = cs26(cot26(p));
+        return p.consumed
+          ? (p.consumed.value > 0
+            ? `<span class="tag26 usou" title="Usou ${brl(p.consumed.value)} em créditos no bolão de ${esc(p.consumed.label)} · ${cs}">✅ ${cs}</span>`
+            : `<span class="tag26 semc" title="Participa do bolão de ${esc(p.consumed.label)} — ${cs}, sem créditos a abater">🎟️ sem créditos · ${cs}</span>`)
+          : p.dez26 === "nao-usou"
+            ? `<span class="tag26 naousou" title="No bolão de Dez/26 — ${cs}; créditos não usados, saldo mantido">○ não usou · ${cs}</span>`
+            : `<span class="tag26 semc" title="No bolão de Dez/26 — ${cs}, sem créditos">🎟️ sem créditos · ${cs}</span>`;
+      };
       // nota do bolão em vigor (composição oficial confirmada) — só quando não há busca ativa
       let extra26 = "";
       if (is26 && !q.trim()) {
-        const total26 = D.filter(x => x.consumed || x.dez26).length;
-        extra26 = `<li style="display:block;cursor:default;color:var(--mut);text-align:center;padding:12px 14px;font-size:.82rem">🎟️ Bolão de Dez/26 · ${total26} participantes — aguardando sorteio.</li>`;
+        extra26 = `<li style="display:block;cursor:default;color:var(--mut);text-align:center;padding:12px 14px;font-size:.82rem">🎟️ Bolão de Dez/26 · ${B26.length} participantes · ${COTAS26} cotas — aguardando sorteio.</li>`;
       }
       listEl.innerHTML = matches.map(p => `
         <li data-i="${p.i}" class="${p.i === selectedId ? "selected" : ""}">
@@ -1169,7 +1192,6 @@
       const emNov = D.filter(p => p.nv).length;
       const noBolao = D.filter(p => p.consumed);
       const totalConsumido = noBolao.reduce((s, p) => s + p.consumed.value, 0);
-      const total26 = D.filter(p => p.consumed || p.dez26).length;
       const totalGeral = D.reduce((s, p) => s + p.t, 0);
 
       $("res").innerHTML = `
@@ -1198,7 +1220,7 @@
           </p>
           ${noBolao.length ? `
             <p class="note" style="margin-top:8px">
-              🎟️ <b>${total26} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} — <b>${brl(totalConsumido)}</b> em créditos usados · aguardando sorteio.
+              🎟️ <b>${B26.length} participantes</b> no bolão de ${esc(noBolao[0].consumed.label)} · <b>${COTAS26} cotas</b> — <b>${brl(totalConsumido)}</b> em créditos usados · aguardando sorteio.
               <button type="button" class="lk" data-st="bolao26">ver lista do bolão →</button>
             </p>
           ` : ""}
@@ -1216,6 +1238,7 @@
       renderSidebar();
 
       const isConsumed = !!p.consumed;
+      const cs = cs26(cot26(p));
 
       // chips de 2026 (ativos OU riscados se consumido)
       const n26Active = p.a
@@ -1236,12 +1259,12 @@
       const consumedCard = p.consumed ? (p.consumed.value > 0 ? `
         <div class="chip await" style="--c:${MC[6]}">
           <b>${brl(p.consumed.value)} · ⏳ Aguardando sorteio</b>
-          <small><i class="dt"></i>${esc(p.consumed.label)} · créditos usados</small>
+          <small><i class="dt"></i>${esc(p.consumed.label)} · ${cs} · créditos usados</small>
         </div>
       ` : `
         <div class="chip await" style="--c:${MC[6]}">
           <b>⏳ Aguardando sorteio</b>
-          <small><i class="dt"></i>${esc(p.consumed.label)} · participante (sem crédito a abater)</small>
+          <small><i class="dt"></i>${esc(p.consumed.label)} · ${cs} · sem crédito a abater</small>
         </div>
       `) : "";
 
@@ -1263,8 +1286,14 @@
       const consumedBanner = isConsumed ? `
         <div class="consumed-banner">
           ${p.consumed.value > 0
-            ? `<span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.${p.consumed.obs ? ` ⚠️ <b>${esc(p.consumed.obs)}</b>` : ""}</span>`
-            : `<span>🎟️ <b>Participante do bolão de ${esc(p.consumed.label)}</b> — sem crédito a abater. Aguardando sorteio.</span>`}
+            ? `<span>✅ <b>Créditos usados no bolão de ${esc(p.consumed.label)}</b> — ${cs} · valor consumido: <b>${brl(p.consumed.value)}</b>. Aguardando sorteio.${p.consumed.obs ? ` ⚠️ <b>${esc(p.consumed.obs)}</b>` : ""}</span>`
+            : `<span>🎟️ <b>Participante do bolão de ${esc(p.consumed.label)}</b> — ${cs}, sem crédito a abater. Aguardando sorteio.${p.consumed.obs ? ` ⚠️ <b>${esc(p.consumed.obs)}</b>` : ""}</span>`}
+        </div>
+      ` : p.dez26 ? `
+        <div class="consumed-banner">
+          ${p.dez26 === "nao-usou"
+            ? `<span>○ <b>Participa do bolão de Dez/26 com ${cs}</b> — créditos não usados, saldo mantido. Aguardando sorteio.</span>`
+            : `<span>🎟️ <b>Participa do bolão de Dez/26 com ${cs}</b> — sem crédito a abater. Aguardando sorteio.</span>`}
         </div>
       ` : "";
 
@@ -1281,7 +1310,7 @@
               <div class="avatar-lg">${esc(p.ini)}</div>
               <div>
                 <span class="badge ${SC[p.s]}">${ST[p.s]}</span>
-                <h2>${esc(p.n)}${isConsumed ? '<span class="used-tag-name">' + (p.consumed.value > 0 ? '✅ créditos usados no bolão de ' + esc(p.consumed.label) : '🎟️ no bolão de ' + esc(p.consumed.label)) + '</span>' : ""}</h2>
+                <h2>${esc(p.n)}${isConsumed ? '<span class="used-tag-name">' + (p.consumed.value > 0 ? '✅ créditos usados no bolão de ' + esc(p.consumed.label) : '🎟️ no bolão de ' + esc(p.consumed.label)) + ' · ' + cs + '</span>' : (p.dez26 ? '<span class="used-tag-name">' + (p.dez26 === "nao-usou" ? '○ no bolão de Dez/26 · ' : '🎟️ no bolão de Dez/26 · ') + cs + '</span>' : "")}</h2>
               </div>
             </div>
             <button type="button" class="wpp-btn" id="copy-wpp" title="Copiar extrato formatado para WhatsApp">
