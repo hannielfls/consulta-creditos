@@ -14,6 +14,10 @@
     3. Também funciona: roda do mouse sobre o dial e setas do teclado (acessível).
     4. Persistência do tema em localStorage "bolao-lg-theme".
 
+  Bolão Dez/26: os filtros "🎟️ Bolão Dez/26" e "💰 Com créditos" mostram a quantidade
+  de cotas de cada participante (1 ou 2) e têm o botão "⬇️ Exportar lista", que baixa
+  a lista exibida (filtro + busca ativos) em arquivo .txt.
+
   COMO ATUALIZAR OS DADOS
   1. Todos os dados estão na constante D, no início do script (procure por "const D = [").
   2. Formato de cada pessoa: ["Nome", status, [[mês, cotas, centavos], ...], [["Rótulo", centavos], ...], cotasNovembro, consumed?]
@@ -29,11 +33,14 @@
          no nome, um card "<label> · Aguardando sorteio" mostra o valor consumido, e o histórico antigo
          fica escondido atrás do botão "Ver histórico anterior" (com valores riscados).
          status pode ser "aguardando" (antes do sorteio) ou "processado" (após o sorteio).
+         cotas (opcional): consumed.cotas ou o mapa DEZ26_COTAS define quantas cotas a
+         pessoa tem no bolão (padrão 1) — aparece no filtro do bolão, no perfil e na
+         exportação.
   3. Valores sempre em CENTAVOS inteiros (R$ 4,73 = 473) para evitar erro de arredondamento.
   4. Não existe campo "total": o script soma créditos de 2026 + anteriores.
   5. A coluna Julho da planilha geral foi ignorada de propósito (não conta no saldo).
-  6. Conferência: 91 pessoas nos dados (65 no bolão Dez/26 — 68 cotas), total geral R$ 736,43
-     = R$ 530,36 usados no bolão de Dez/26 + R$ 206,07 disponíveis.
+  6. Conferência: 92 nomes no site (91 na constante D + Diogo Morgado Paz Teixeira que
+     entra pelo DEZ26_EXTRA), total disponível R$ 206,07.
   7. Manter a lista em ordem alfabética.
   8. Para um mês novo: acrescente o nome em MS e uma cor em MC, e use a nova posição.
 -->
@@ -247,6 +254,7 @@
       backdrop-filter: blur(5px) saturate(1.8);
     }
     #dial::-moz-range-track { background: transparent; }
+
     /* Etiquetas do filtro "Bolão Dez/26" na lista lateral */
     .tag26 { font-size: 0.72rem; font-weight: 700; color: var(--mut); white-space: nowrap; }
     .tag26.usou { color: var(--ok); }
@@ -387,6 +395,21 @@
       padding-right: 28px;
     }
     .sort-row select:focus { border-color: var(--pri); box-shadow: var(--ring); }
+
+    .export-btn {
+      width: 100%;
+      font: inherit; font-size: 0.8rem; font-weight: 600;
+      color: var(--tx-soft);
+      background: var(--soft);
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .export-btn:hover { color: var(--pri); border-color: var(--pri); background: var(--soft-hover); }
+    .export-btn:active { transform: scale(0.98); }
+    .export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* ====== LISTA DE NOMES ====== */
     .sug {
@@ -706,7 +729,7 @@
 
     /* ====== IMPRESSÃO ====== */
     @media print {
-      .hero, .sidebar, .footer, .mobile-toggle, .wpp-btn, .filters, .sort-row, .q, #aurora, .theme-dial { display: none !important; }
+      .hero, .sidebar, .footer, .mobile-toggle, .wpp-btn, .filters, .sort-row, .q, #aurora, .theme-dial, .export-btn { display: none !important; }
       .layout { display: block; margin: 0; padding: 0; }
       .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
       body { background: #fff; }
@@ -739,7 +762,7 @@
       <section class="card">
         <label for="q" class="lbl">
           <span>Participante</span>
-          <span id="count-badge" style="color: var(--pri)">91 nomes</span>
+          <span id="count-badge" style="color: var(--pri)">92 nomes</span>
         </label>
         <div class="sb">
           <span class="sb-icon">🔍</span>
@@ -754,6 +777,7 @@
             <button type="button" class="f-btn" data-st="1">Sem bolão 26</button>
             <button type="button" class="f-btn" data-st="2">Fora</button>
             <button type="button" class="f-btn" data-st="bolao26">🎟️ Bolão Dez/26</button>
+            <button type="button" class="f-btn" data-st="comcredito">💰 Com créditos</button>
           </div>
           <div class="sort-row">
             <span>Ordenar:</span>
@@ -763,6 +787,8 @@
               <option value="total26">Maior saldo 2026</option>
             </select>
           </div>
+
+          <button id="ex" type="button" class="export-btn" hidden>⬇️ Exportar lista</button>
         </div>
 
         <button id="sa" type="button" class="lk mobile-toggle" aria-expanded="false">📋 Mostrar lista de participantes</button>
@@ -781,12 +807,13 @@
 
   <footer class="footer">
     Créditos do Bolão · arquivo único HTML/CSS/JS · funciona offline e em GitHub Pages.
-    <br>Dial de temas: Claro · Liquid Glass · Intermediário · Escuro (arraste no topo da página).
+    <br>💧 Dial de tema "Liquid Glass": deslize para alternar entre Claro, Liquid Glass, Intermediário e Escuro.
   </footer>
 
   <script>
-    /* ====== DADOS (90 pessoas — ordem alfabética) ====== */
+    /* ====== DADOS (91 pessoas — ordem alfabética; Diogo Morgado Paz Teixeira entra pelo DEZ26_EXTRA) ====== */
     const D = [
+      ["Abel Oliveira Maracaipe", 0, [], [], undefined, {label:"Dez/26", value:0, status:"aguardando"}],
       ["Abilino Leniel de Jesus", 0, [[0, 2, 244], [1, 2, 175], [2, 2, 153], [3, 2, 946], [4, 2, 104]], [["Dez/25", 160]], 2, {label:"Dez/26", value:1782, status:"aguardando", obs:"pagou R$ 0,02 a mais mesmo usando os créditos"}],
       ["Adelicio de Sousa Silva", 2, [], [["Outubro (ant.)", 44], ["Abril/25", 150]]],
       ["Alessandro Moreira Garcia", 0, [[0, 1, 122], [1, 1, 88], [2, 1, 76], [3, 1, 473], [4, 1, 52]], [["Dez/25", 160]], 1, {label:"Dez/26", value:971, status:"aguardando"}],
@@ -880,12 +907,14 @@
     ];
 
     /* ====== BOLÃO DEZ/26 — composição oficial (lista de controle do organizador) ======
-       65 participantes · 68 cotas:
+       66 participantes · 69 cotas:
        - 48 usaram créditos (consumed nos dados — R$ 530,36 no total; 1 cota cada);
        - 10 estão no bolão mas NÃO usaram os créditos (saldo mantido; inclui Andre Luiz
          da Silva Campos, que tem crédito de Dez/25 mas não usou);
-       - 7 participam sem créditos a abater (6 deles estão nos dados com consumed value 0;
-         Diogo Morgado Paz Teixeira entra como participante novo no DEZ26_EXTRA abaixo).
+       - 8 participam sem créditos a abater (7 deles estão nos dados com consumed value 0,
+         incluindo Abel Oliveira Maracaipe, novo participante; Elisnaldo Santiago Prazer
+         é marcado no DEZ26_EXTRA e Diogo Morgado Paz Teixeira entra como participante
+         novo pelo DEZ26_EXTRA).
        Daniel Nasario dos Santos, Marcelo Mantovani e Diogo Morgado Paz Teixeira participam
        com 2 cotas (mapa DEZ26_COTAS); os demais, com 1 cota.
        Os totais do banner e da lista saem dos próprios dados:
@@ -991,6 +1020,7 @@
       return D.filter(p => {
         const matchSt = st === "all" ? true
           : st === "bolao26" ? (!!p.consumed || p.dez26 === "nao-usou" || p.dez26 === "sem-creditos")
+          : st === "comcredito" ? p.t > 0
           : String(p.s) === st;
         const matchTx = !t.length || t.every(x => p.k.includes(x));
         return matchSt && matchTx;
@@ -1150,6 +1180,7 @@
       const q = $("q").value;
       const matches = sortList(filterList(q, activeFilter));
       $("count-badge").textContent = `${matches.length} ${matches.length === 1 ? "nome" : "nomes"}`;
+      if ($("ex")) $("ex").disabled = !matches.length;
 
       const listEl = $("list");
       if (!matches.length) {
@@ -1416,6 +1447,73 @@
       `;
     }
 
+    /* ====== EXPORTAÇÃO DA LISTA FILTRADA (.txt) ====== */
+    function downloadTxt(fname, text) {
+      const blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    function updateExport() {
+      const on = activeFilter === "bolao26" || activeFilter === "comcredito";
+      $("ex").hidden = !on;
+      if (on) $("ex").textContent = activeFilter === "bolao26" ? "⬇️ Exportar lista do bolão" : "⬇️ Exportar lista com créditos";
+    }
+
+    function exportList() {
+      const matches = sortList(filterList($("q").value, activeFilter));
+      if (!matches.length) return;
+      const hoje = new Date().toLocaleDateString("pt-BR");
+      const w = String(matches.length).length;
+      const num = i => String(i + 1).padStart(w, " ");
+      let text = "", fname = "";
+      if (activeFilter === "bolao26") {
+        const src = matches.find(p => p.consumed && p.consumed.label);
+        const label = src ? src.consumed.label : "Dez/26";
+        const cotas = matches.reduce((s, p) => s + cot26(p), 0);
+        const usaram = matches.filter(p => p.consumed && p.consumed.value > 0);
+        const usado = usaram.reduce((s, p) => s + p.consumed.value, 0);
+        const naoU = matches.filter(p => !p.consumed && p.dez26 === "nao-usou").length;
+        const semC = matches.length - usaram.length - naoU;
+        text = [
+          `🎟️ BOLÃO DE ${label.toUpperCase()} — ${matches.length} participantes · ${cotas} cotas — aguardando sorteio`,
+          `Créditos usados: ${brl(usado)} · não usaram: ${naoU} · sem créditos: ${semC}`,
+          `Exportado em ${hoje} — Créditos do Bolão`,
+          "─".repeat(48),
+          ...matches.map((p, i) => {
+            const cs = cs26(cot26(p));
+            const sit = p.consumed
+              ? (p.consumed.value > 0 ? "usou créditos" : "sem crédito a abater")
+              : (p.dez26 === "nao-usou" ? "não usou créditos — saldo mantido" : "sem crédito a abater");
+            const obs = p.consumed && p.consumed.obs ? ` · obs: ${p.consumed.obs}` : "";
+            return `${num(i)} ${p.n} — ${cs} · ${sit}${obs}`;
+          })
+        ].join("\n");
+        fname = `bolao-${label.toLowerCase().replace(/[^a-z0-9]+/g, "")}-participantes.txt`;
+      } else {
+        const total = matches.reduce((s, p) => s + p.t, 0);
+        text = [
+          `💰 PARTICIPANTES COM CRÉDITOS — ${matches.length} nomes · total ${brl(total)}`,
+          `Exportado em ${hoje} — Créditos do Bolão`,
+          "─".repeat(48),
+          ...matches.map((p, i) => {
+            const det = [];
+            if (p.t26) det.push(`2026: ${brl(p.t26)}`);
+            if (p.t25) det.push(`anteriores: ${brl(p.t25)}`);
+            return `${num(i)} ${p.n} — ${brl(p.t)}${det.length ? ` (${det.join(" · ")})` : ""}`;
+          })
+        ].join("\n");
+        fname = "com-creditos-lista.txt";
+      }
+      downloadTxt(fname, text);
+    }
+
+    $("ex").onclick = () => exportList();
+
     /* ====== BUSCA EM TEMPO REAL ====== */
     function onq() {
       const q = $("q").value;
@@ -1489,9 +1587,10 @@
         document.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.st === st));
         if (!filterEl.classList.contains("f-btn")) filterEl.classList.add("active");
         activeFilter = st;
+        updateExport();
         renderSidebar();
-        // no celular o filtro do bolão abre a lista na tela (a lista fica recolhida)
-        if (activeFilter === "bolao26" && window.innerWidth <= 860) {
+        // no celular os filtros de bolão/créditos abrem a lista na tela (a lista fica recolhida)
+        if ((activeFilter === "bolao26" || activeFilter === "comcredito") && window.innerWidth <= 860) {
           const list = $("list");
           list.classList.remove("collapsed-mobile");
           $("sa").textContent = "🔼 Ocultar lista de participantes";
